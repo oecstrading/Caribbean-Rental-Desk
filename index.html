@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eJkqppLKR7mi2BCZTujXFgbTyf9DxFkgGQvqnFqmgl4=' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XGf3gfbJNKzwSr+/bn9sbh8kj6u+w0W9+YFWp0+kNaU=' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
 <title>Caribbean Rental Desk — Car Rental Platform</title>
 <style>
 :root{
@@ -159,12 +159,7 @@ textarea{min-height:90px;resize:vertical}
     <div><span id="companyBrand">CARIBBEAN RENTAL DESK</span><small id="brandSub">Car rental operations</small></div>
   </div>
   <div class="top-actions">
-    <select id="langSel" aria-label="Language">
-      <option value="fr">Français</option>
-      <option value="ht">Kreyòl ayisyen</option>
-      <option value="en">English</option>
-      <option value="es">Español</option>
-    </select>
+    <select id="langSel" aria-label="Language"><option value="en" selected>English</option><option value="acf">Kwéyòl Sent Lisi</option><option value="fr">Français</option><option value="ht">Kreyòl ayisyen</option><option value="es">Español</option></select>
     <button class="btn gold" data-act="newBooking">+ <span data-i18n="b.new">New booking</span></button>
   </div>
 </header>
@@ -572,9 +567,18 @@ ht:{
 }
 };
 
-const LANGS = {en:"en-GB", fr:"fr-FR", es:"es-ES", ht:"fr-FR"};
+I18N.en["nav.market"]="Regional pricing";
+I18N.fr["nav.market"]="Tarification régionale";
+I18N.es["nav.market"]="Precios regionales";
+I18N.ht["nav.market"]="Pri rejyonal";
+const ENGLISH_LABELS={"MODE DÉMO · Données fictives / Sample data": "DEMO · SAMPLE DATA", "Ouvrir l’espace de travail / Open workspace": "Open workspace", "Essayer la démo / Try sample data": "Try sample data", "Résidence / Home address": "Home address", "Heure de départ / Pickup time": "Pickup time", "Heure de retour / Return time": "Return time", "À payer par / Payer (if different)": "Payer (if different)", "Choisir / Select": "Select", "Acceptée / Accepted": "Accepted", "Refusée / Declined": "Declined", "NIF du chauffeur / Driver tax ID": "Driver tax ID", "Adresse de référence / Reference address": "Reference address", "Lieu de travail / Reference workplace": "Reference workplace", "Surclassement accepté / Upgrade accepted": "Upgrade accepted", "Vérification au départ / Pickup checklist": "Pickup checklist", "Dommages existants / Existing damage": "Existing damage", "Vérification au retour / Return checklist": "Return checklist", "Frais de ravitaillement confirmés / Confirmed refuelling charge (USD)": "Confirmed refuelling charge (USD)", "Roue de secours / Spare tyre": "Spare tyre", "Clé roue / Wheel wrench": "Wheel wrench", "Cric / Jack": "Jack", "Manivelle / Crank": "Crank"};
+const LANGUAGE_NAMES={en:"English",acf:"Kwéyòl Sent Lisi",fr:"Français",ht:"Kreyòl ayisyen",es:"Español"};
+I18N.acf={"nav.dashboard": "Tablo twavay", "nav.market": "Pwi an Kawib-la", "nav.contract": "Kontwa lokasyon", "nav.vehicles": "Motoka", "nav.bookings": "Wézèvasyon", "nav.board": "Kalandyé wézèvasyon", "nav.customers": "Kliyan", "nav.money": "Lajan", "nav.reports": "Wapò", "nav.settings": "Pawamèt", "nav.data": "Done épi sovgad", "c.save": "Sové", "c.cancel": "Kanséla", "c.delete": "Éfasé", "c.edit": "Chanjé", "c.close": "Fèmé", "c.confirm": "Konfimé", "c.search": "Chèché", "c.all": "Tout", "c.yes": "Wi", "c.no": "Non", "c.none": "Pyès", "c.add": "Ajouté", "c.actions": "Aksyon", "c.status": "Léta", "c.date": "Dat", "c.name": "Non", "c.phone": "Téléfòn", "c.email": "Imèl", "c.notes": "Nòt", "c.total": "Total", "c.amount": "Kantité lajan", "c.from": "Dépi", "c.to": "Jik", "c.days": "jou", "c.day": "jou", "c.vehicle": "Motoka", "c.customer": "Kliyan", "c.location": "Plas", "c.start": "Dépa", "c.end": "Witou", "c.rate": "Pwi", "c.perDay": "/jou", "c.deposit": "Dépo", "c.new": "Nèf", "c.export": "Ékspòté CSV", "c.import": "Enpòté", "c.print": "Enpwimé kontwa-a", "c.today": "Jòdi-a", "c.required": "Oblijé", "c.saved": "Sové", "c.error": "Éwè", "c.success": "Fèt", "c.filter": "Filtè", "c.view": "Gadé", "c.optional": "Si ou vlé", "c.balance": "Balans", "c.type": "Kalité", "c.details": "Détay", "s.available": "Disponib", "s.on_hire": "An lokasyon", "s.reserved": "Wézèvé", "s.maintenance": "Mantnans", "s.cleaning": "Ka nétwayé", "s.grounded": "Pa ka sèvi", "s.returned": "Witounen", "s.overdue": "An wita", "s.cancelled": "Kansélé", "s.held": "Tjenn", "s.refunded": "Wanbousé", "s.retained": "Tjenn pou péyé fwé", "s.paid": "Péyé", "s.pending": "Ka èspéwé", "s.open": "Ouvè", "s.settled": "Wèglé", "d.title": "Tablo twavay", "d.fleetSize": "Kantité motoka", "d.availableNow": "Disponib apwézan", "d.onHire": "An lokasyon", "d.util": "Itilizasyon (30 jou)", "d.revenue": "Lajan lokasyon (30 jou)", "d.overdue": "Witou an wita", "d.openClaims": "Wéklamasyon ouvè", "d.depositsHeld": "Dépo nou ka tjenn", "d.pickups": "Dépa jòdi-a", "d.returns": "Witou jòdi-a", "d.alerts": "Alèt", "d.fleetStatus": "Léta motoka", "d.activity": "Sa ki fèt dènyèman", "d.none": "La pa ni anyen pou moutwé", "ct.title": "Kontwa lokasyon", "ct.sub": "Chajé kontwa lokasyon biznis-la. Gadé wèg-la avan ou konfimé yo.", "ct.paste": "Kolé tèks kontwa-a", "ct.sample": "Chajé on ègzanp", "ct.extract": "Tiway wèg", "ct.results": "Wèg nou jwenn", "ct.field": "Champs", "ct.value": "Valè", "ct.mapsTo": "Ka alé adan", "ct.confidence": "Asiwans", "ct.confirm": "Konfimé wèg-la", "ct.schema": "Wèg kontwa apwézan", "ct.clauses": "Kondisyon kontwa-a", "ct.ingested": "Dat nou chajé'y", "ct.source": "Sous", "ct.confirmed": "Konfimé", "ct.notConfirmed": "Poko konfimé", "ct.upload": "Chajé PDF / TXT", "v.title": "Motoka", "v.add": "Ajouté motoka", "v.plate": "Plak", "v.make": "Mak", "v.model": "Modèl", "v.year": "Lanné", "v.category": "Katigowi", "v.odo": "Kontè (km)", "v.insurance": "Dat asiwans ka bout", "v.inspection": "Dat enspèksyon", "v.dayRate": "Pwi pa jou", "v.edit": "Chanjé motoka", "v.maint": "Bloké pou mantnans", "v.deleteQ": "Éfasé motoka sala?", "b.title": "Wézèvasyon", "b.new": "Nouvo wézèvasyon", "b.code": "Kòd", "b.renter": "Lokatè", "b.dates": "Dat", "b.duration": "Konmen tan", "b.depositStatus": "Dépo", "b.checkout": "Bay motoka-a", "b.checkin": "Wisivwè motoka-a", "b.extend": "Chanjé dat", "b.cancelQ": "Kansélé wézèvasyon sala?", "b.none": "La pa ni wézèvasyon ki ka matjé", "b.rentalDays": "Jou lokasyon", "b.billedDays": "Jou pou péyé", "b.charges": "Fwé", "b.addCharge": "Ajouté fwé", "b.chargeType": "Kalité fwé", "b.payMethod": "Mannyè péyé", "b.notices": "Avi", "b.confirm": "Fè wézèvasyon", "b.addDriver": "Lòt chofè", "b.reference": "Moun pou bay wéféwans", "b.license": "Niméwo lisans", "b.licenseExp": "Dat lisans ka bout", "b.fuel": "Gaz (wityenm)", "b.km": "Kontè", "b.clean": "Motoka nèt", "b.accessories": "Tout akseswa la", "b.photos": "Pòtwé", "b.depositAmt": "Dépo (USD)", "b.refundDep": "Wanbousé dépo-a", "b.retainDep": "Sèvi dépo-a pou péyé fwé", "b.claim": "Fè wéklamasyon", "b.claimType": "Kalité wéklamasyon", "b.claimAmt": "Lajan wéklamasyon (USD)", "b.settle": "Wèglé", "b.summary": "Wézimé", "b.renterInfo": "Enfòmasyon lokatè", "b.payment": "Péman", "b.notesPh": "Nòt", "b.msgLang": "Langaj pou mésaj", "b.checkedOut": "Motoka-a pati", "b.returned": "Motoka-a witounen", "b.depositHeld": "Dépo nou ka tjenn", "b.agreement": "Kontwa lokasyon", "ch.rental": "Lokasyon", "ch.late": "Witou an wita", "ch.fuel": "Gaz", "ch.cleaning": "Nétwayaj", "ch.upgrade": "Motoka pli chè", "ch.loss": "Pèt itilizasyon", "ch.fine": "Amann lawout", "ch.recovery": "Fwé pou wipwan motoka", "ch.cdw": "Franchiz CDW", "ch.theft": "Wéklamasyon pou vòl", "ch.other": "Lòt", "bd.title": "Kalandyé wézèvasyon", "bd.hint": "Twennen wézèvasyon-an asou on lòt motoka ében jou. Sistèm-lan ka bloké konfli.", "bd.prev": "◀ Avan", "bd.next": "Apwé ▶", "bd.conflict": "Motoka sala ja wézèvé pou sé dat sala.", "bd.reassigned": "Wézèvasyon-an chanjé", "cu.title": "Kliyan", "cu.add": "Ajouté kliyan", "cu.bookings": "Wézèvasyon", "cu.compliance": "Lisans", "cu.expired": "Ja bout", "cu.expiring": "Ka bout talè", "cu.valid": "Valab", "m.title": "Lajan", "m.payments": "Péman", "m.deposits": "Dépo", "m.receivables": "Lajan pou wisivwè épi wéklamasyon", "m.claims": "Wéklamasyon", "m.notices": "Avi", "m.journal": "Jounal", "m.method": "Mannyè péyé", "m.reference": "Wéféwans", "m.markPaid": "Matjé kon péyé", "m.sendOverdue": "Voyé avi pou wita", "m.none": "La pa ni dosyé.", "m.totalRev": "Tout lajan lokasyon", "m.totalCost": "Tout dépans", "m.account": "Kont", "m.debit": "Débi", "m.credit": "Kwédi", "m.payable": "Pou péyé", "m.received": "Wisivwè", "r.title": "Wapò", "r.period": "Péwiyòd", "r.last30": "30 dènyé jou", "r.last90": "90 dènyé jou", "r.thisMonth": "Mwa sala", "r.perVehicle": "Wézilta pa motoka", "r.earningDays": "Jou an lokasyon", "r.availDays": "Jou disponib", "r.util": "Itilizasyon", "r.revenue": "Lajan lokasyon", "r.cost": "Dépans", "r.net": "Sa ki wèsté", "r.totals": "Total", "r.byType": "Lajan pa kalité fwé", "r.overdue": "Wita épi dosyé ouvè", "r.export": "Ékspòté CSV", "r.claims": "Wéklamasyon", "st.title": "Pawamèt", "st.company": "Biznis", "st.companyName": "Non biznis-la", "st.address": "Ladwès", "st.phone": "Téléfòn", "st.email": "Imèl", "st.fx": "To USD pou HTG", "st.minDays": "Minimòm jou pou péyé", "st.cleanFee": "Fwé nétwayaj (USD)", "st.cdw": "Franchiz CDW (USD)", "st.theft": "Lajan wéklamasyon pou vòl (USD)", "st.fuelUnit": "Fwé gaz (USD pa wityenm)", "st.channels": "Mannyè pou voyé avi", "st.lang": "Langaj pa défò", "st.reset": "Éfasé tout done", "st.resetQ": "Sa kay éfasé tout done adan navigatè sala. Kontiné?", "st.saved": "Pawamèt sové", "st.rateCurrency": "Lajan pou pwi", "st.noticeHint": "Avi ka wèsté kon bwouyon. Voyé yo ou menm.", "dt.title": "Done épi sovgad", "dt.export": "Ékspòté JSON", "dt.import": "Enpòté JSON", "dt.schema": "Téléchajé modèl done", "dt.note": "Done ka wèsté adan navigatè sala. Ékspòté JSON pou fè on sovgad.", "dt.reset": "Éfasé done", "dt.importWarn": "Sovgad-la kay wiplasé tout done apwézan. Kontiné?", "dt.imported": "Done enpòté", "dt.exported": "Fichiyé téléchajé"};
+const KWEYOL_TEXT={"Caribbean taxes and service charges": "Taks épi fwé sèvis an Kawib-la", "Choose a jurisdiction, confirm which rules apply to your operation, and save the profile for new bookings. Previously saved bookings keep their pricing settings.": "Chwazi péyi ében téwitwa-a, konfimé sé wèg-la ki ka apliké pou biznis ou, épi sové yo pou nouvo wézèvasyon. Wézèvasyon ki ja sové ka tjenn pwi yo.", "Jurisdiction": "Péyi ében téwitwa", "Local currency per USD": "Lajan lokal pou chak USD", "Tax label": "Non taks-la", "VAT / sales tax / duty (%)": "VAT / taks lavant / dwa (%)", "Additional levy label": "Non lòt taks-la", "Additional levy (%)": "Lòt taks (%)", "Rental levy per day": "Taks lokasyon pa jou", "Rental levy cap": "Limit taks lokasyon", "0 = uncapped": "0 = san limit", "Operator service charge (%)": "Fwé sèvis biznis-la (%)", "Operator service charge": "Fwé sèvis biznis-la", "Collect main tax or duty": "Kolékté taks ében dwa pwensipal-la", "Include service charge in tax base": "Mété fwé sèvis adan montan pou kalkilé taks", "Include fuel, cleaning and other charges in tax base": "Mété gaz, nétwayaj épi lòt fwé adan montan pou kalkilé taks", "Calculate percentage levy on subtotal plus main tax": "Kalkilé lòt taks-la asou soutotal-la épi taks pwensipal-la", "Source": "Sous", "Rates are references as of 29 November 2026. Enter base rental rates before taxes, fees and levies. The ledger uses USD and the booking shows the local equivalent at its saved FX rate. Refundable deposits are shown separately.": "To sala sé wéféwans pou 29 Novanm 2026. Antwé pwi lokasyon avan taks, fwé épi dwa. Jounal-la ka sèvi USD, épi wézèvasyon-an ka moutwé valè-a an lajan lokal dapwé to chanj-la ki sové. Dépo ki sa wanbousé ka pawèt apa.", "Confirm and use for new bookings": "Konfimé épi sèvi sa pou nouvo wézèvasyon", "Price preview": "Gadé pwi-a", "Daily rental, before tax (USD)": "Pwi lokasyon pa jou, avan taks (USD)", "Rental days": "Jou lokasyon", "Regional charges export": "Ékspòtasyon fwé pa péyi", "Exports current assessed charges per booking, with USD and local-currency equivalents. Use the separate payment journal for collections.": "Ékspòté fwé pou chak wézèvasyon an USD épi an lajan lokal. Sèvi jounal péman-an pou lajan ou wisivwè.", "Export regional charges CSV": "Ékspòté CSV fwé pa péyi", "Complete the rates and exchange rate to calculate a price.": "Antwé sé to-a épi to chanj-la pou kalkilé pwi-a.", "Base rental": "Pwi lokasyon avan taks", "Total rental": "Total lokasyon", "Enter valid rates and exchange rate.": "Antwé to ki valab épi to chanj-la.", "Pricing profile saved": "Pawamèt pwi sové", "Additional levy": "Lòt taks", "Daily vehicle rental levy": "Taks lokasyon motoka pa jou", "MODE DÉMO · Données fictives / Sample data": "DÉMO · Done pou éséyé", "WORKSPACE · PRIVATE TO THIS BROWSER": "PLAS TWAVAY · PWIVÉ ADAN NAVIGATÈ SALA", "Ouvrir l’espace de travail / Open workspace": "Ouvè plas twavay-la", "Essayer la démo / Try sample data": "Éséyé démo-a", "Caribbean Rental Desk prototype. Use fictional information on the public site. Confirm your jurisdiction’s pricing rules before creating bookings.": "Pwototip lokasyon motoka an Kawib-la. Sèvi enfòmasyon ou envanté asou sit piblik-la. Konfimé wèg pwi péyi ou avan ou fè wézèvasyon.", "Set jurisdiction and preview pricing": "Chwazi péyi épi gadé pwi", "Set up your rental desk": "Pwépawé plas lokasyon ou", "Check your business details and operating rates, then add your fleet.": "Véwifyé détay biznis ou épi pwi ou, épi ajouté sé motoka-a.", "Use this file in one browser profile and download regular backups from Data.": "Sèvi menm pwofil navigatè-a épi téléchajé sovgad souvan anba Done.", "USD · excludes government taxes and levies": "USD · san taks épi dwa gouvèdman", "Operator rental agreement": "Kontwa lokasyon biznis-la", "Use your own agreement for each operating business. Demo wording is for practice.": "Sèvi kontwa ou menm pou chak biznis. Tèks démo-a sé pou pwatjé.", "Upload a text-based PDF or TXT agreement, or paste the text. Review the full text and every proposed value before approval.": "Chajé on kontwa PDF ki ni tèks ében TXT, ében kolé tèks-la. Gadé tout tèks-la épi chak valè avan ou apwouvé.", "agreement text is preserved as supplied": "tèks kontwa-a ka wèsté menm kon ou bay li", "Upload an operator agreement to preview its text.": "Chajé kontwa biznis-la pou gadé tèks-li.", "Choose an agreement file under 15 MB.": "Chwazi on fichiyé kontwa ki pli piti pasé 15 MB.", "Enter valid amounts or leave unmatched fields blank.": "Antwé montan ki valab, ében kité sé champs-la vid si yo pa matjé.", "Only unpaid reservations can be moved on the board.": "Sé wézèvasyon ki poko péyé tousèl ou sa déplasé asou kalandyé-a.", "The approved Barbados rental profile starts on 1 October 2026.": "Pawamèt lokasyon apwouvé pou Babad ka koumansé 1 Òktòb 2026.", "Prepare overdue drafts": "Pwépawé bwouyon avi pou wita", "Message draft": "Bwouyon mésaj", "Copy draft": "Kopyé bwouyon-an", "Minimum driver age (0 disables check)": "Minimòm laj chofè (0 pou pa véwifyé)", "Default security deposit (USD)": "Dépo sékirité pa défò (USD)", "Review the company name, exchange rate and contract amounts.": "Véwifyé non biznis-la, to chanj-la épi montan kontwa-a.", "Records are stored in this browser profile. Back up regularly. A backup contains private renter information.": "Dosyé ka wèsté adan pwofil navigatè sala. Fè sovgad souvan. Sovgad-la ni enfòmasyon pwivé lokatè.", "Back up vehicles, customers, bookings, deposits, charges, claims and message drafts.": "Sové motoka, kliyan, wézèvasyon, dépo, fwé, wéklamasyon épi bwouyon mésaj.", "Restore a backup into this browser. This replaces the current records.": "Wimété on sovgad adan navigatè sala. Sa kay wiplasé dosyé apwézan.", "Table + column contract for Supabase/Lovable.": "Modèl tab épi kolòn pou Supabase/Lovable.", "Clear records on this browser. Download a backup first.": "Éfasé dosyé adan navigatè sala. Téléchajé on sovgad avan.", "Migration map": "Kat pou twansféwé done", "Table": "Tab", "Primary key": "Klé pwensipal", "Key columns": "Kolòn enpòtan", "Confirm jurisdiction pricing first.": "Konfimé pwi épi taks péyi-a avan.", "Review and approve your rental terms first.": "Gadé épi apwouvé kondisyon lokasyon ou avan.", "Add an available vehicle first.": "Ajouté on motoka disponib avan.", "Résidence / Home address": "Ladwès lakay", "Renter date of birth": "Dat nésans lokatè", "Heure de départ / Pickup time": "Lè dépa", "Heure de retour / Return time": "Lè witou", "À payer par / Payer (if different)": "Moun ki kay péyé (si sé on lòt moun)", "Choisir / Select": "Chwazi", "Acceptée / Accepted": "Asèpté", "Refusée / Declined": "Wifizé", "Additional driver licence number": "Niméwo lisans lòt chofè-a", "Additional driver date of birth": "Dat nésans lòt chofè-a", "NIF du chauffeur / Driver tax ID": "Niméwo taks chofè-a", "Adresse de référence / Reference address": "Ladwès moun wéféwans-lan", "CIN / NIF de référence": "Niméwo ID ében taks moun wéféwans-lan", "Lieu de travail / Reference workplace": "Kote moun wéféwans-lan ka twavay", "Surclassement accepté / Upgrade accepted": "Asèpté on motoka pli chè", "Local total": "Total an lajan lokal", "End date must be after start date": "Dat witou-a ni pou apwé dat dépa-a.", "End date must be after start": "Dat witou-a ni pou apwé dat dépa-a.", "Vehicle is unavailable or its documents expire before return.": "Motoka-a pa disponib ében papyé'y ka bout avan witou-a.", "Enter a valid rate and deposit.": "Antwé on pwi épi on dépo ki valab.", "Complete renter details.": "Antwé tout enfòmasyon lokatè-a.", "Check the renter date of birth and minimum driver age.": "Véwifyé dat nésans lokatè-a épi minimòm laj chofè.", "Check the additional driver's name, licence, date of birth and expiry.": "Véwifyé non, lisans épi dat nésans lòt chofè-a, épi dat lisans-li ka bout.", "Enter both reference name and phone.": "Antwé non épi téléfòn moun wéféwans-lan.", "Record deposit": "Matjé dépo", "Record release": "Matjé dépo ki wanbousé", "Apply to balance": "Sèvi'y pou péyé balans-lan", "Record payment": "Matjé péman", "Print rental statement": "Enpwimé wélévé lokasyon", "Signed rental agreement is on file": "Kontwa lokasyon-an sinyé épi i an dosyé", "Vérification au départ / Pickup checklist": "Sa pou véwifyé lè motoka-a ka pati", "Dommages existants / Existing damage": "Dommage ki té ja la", "Vérification au retour / Return checklist": "Sa pou véwifyé lè motoka-a witounen", "Frais de ravitaillement confirmés / Confirmed refuelling charge (USD)": "Fwé gaz ki konfimé (USD)", "Use configured tariff": "Sèvi pwi ki sové-a", "Checkout must fall within the reservation dates.": "Bay motoka-a adan dat wézèvasyon-an.", "Resolve vehicle availability or driver eligibility first.": "Véwifyé si motoka-a disponib épi si chofè-a sa kondwi'y avan.", "Record the deposit before checkout.": "Matjé dépo-a avan ou bay motoka-a.", "Confirm the signed agreement before checkout.": "Konfimé kontwa sinyé-a avan ou bay motoka-a.", "Enter an odometer reading at least as high as the fleet record.": "Antwé on valè kontè ki menm ében pli ho pasé sa ki an dosyé.", "Check the return date and odometer.": "Véwifyé dat witou-a épi kontè-a.", "An open rental can only be extended.": "Ou sa sèlman pwolongé on lokasyon ki ja koumansé.", "This change would leave an overpayment.": "Chanjman sala té kay kité twòp lajan péyé.", "Approved claim amount": "Montan wéklamasyon apwouvé", "Enter a plate, make, model, rate and odometer.": "Antwé plak, mak, modèl, pwi épi valè kontè-a.", "The fleet limit is 49 vehicles.": "Limit-la sé 49 motoka.", "Plate already exists.": "Plak sala ja la.", "Vehicle status conflicts with an active booking.": "Léta motoka-a ka an konfli épi on wézèvasyon ouvè.", "Check the service dates and vehicle availability.": "Véwifyé dat mantnans épi si motoka-a disponib.", "Select a booking and enter a positive amount.": "Chwazi on wézèvasyon épi antwé on montan pli gwan pasé zéwo.", "Record rental payment": "Matjé péman lokasyon", "Record full rental refund and cancel reservation": "Matjé wanbousman lokasyon-an nèt épi kansélé wézèvasyon-an", "Record security deposit": "Matjé dépo sékirité", "Record deposit release": "Matjé wanbousman dépo-a", "Apply deposit and record remaining release": "Sèvi dépo-a épi matjé sa ki wanbousé", "Record money already received.": "Matjé lajan ou ja wisivwè.", "Confirm the full rental payment was refunded externally. Any held deposit is recorded separately.": "Konfimé tout péman lokasyon-an ja wanbousé. Matjé dépo ou ka tjenn apa.", "Confirm the deposit was released or the remaining amount was refunded outside the app.": "Konfimé ou ja wanbousé dépo-a ében sa ki té wèsté.", "USD equivalent received": "Valè ou wisivwè an USD", "USD equivalent released": "Valè ou wanbousé an USD", "Applied to balance": "Sèvi pou péyé balans-lan", "Method": "Mannyè péyé", "Cash": "Lajan kontan", "Card": "Kat", "Bank transfer": "Twansfè labank", "Transaction currency": "Kalité lajan pou péman-an", "Local currency per USD for this transaction": "Lajan lokal pou chak USD pou péman sala", "Receipt or transaction reference": "Wéféwans wisi ében péman", "Save record": "Sové dosyé-a", "Enter a reference and an amount within the balance.": "Antwé on wéféwans épi on montan ki pa pli gwan pasé balans-lan.", "Allow pop-ups to print.": "Pèwmité fenèt ouvè pou enpwimé.", "Rental statement": "Wélévé lokasyon", "Balance due": "Balans pou péyé", "Security deposit": "Dépo sékirité", "Removing this charge would leave an overpayment.": "Tiway fwé sala té kay kité twòp lajan péyé.", "Remove this charge?": "Tiway fwé sala?", "Net rental payments recorded (USD equivalent)": "Péman lokasyon nèt ki matjé (valè an USD)", "New booking": "Nouvo wézèvasyon", "Car rental operations": "Jèsyon lokasyon motoka", "Language": "Langaj", "Roue de secours / Spare tyre": "Kawoutchou wézèv", "Clé roue / Wheel wrench": "Klé wou", "Cric / Jack": "Jèk", "Manivelle / Crank": "Manivèl", "Radio": "Radyo", "Local address": "Ladwès lokal", "Vandalism": "Déga pa vandalis", "Demo branch": "Biwò démo-a", "Matched": "Matjé", "Review": "Véwifyé", "Service": "Mantnans", "No selectable text found. OCR the scan and paste the reviewed text.": "Nou pa jwenn tèks pou chwazi. Sèvi OCR asou dokiman-an épi kolé tèks ou véwifyé-a.", "Choose an agreement with 60 pages or fewer.": "Chwazi on kontwa ki ni 60 paj ében mwens.", "Choose a valid image file.": "Chwazi on fichiyé pòtwé ki valab.", "Confirm this payment was received externally.": "Konfimé ou wisivwè péman sala.", "Enter the receipt reference for the amount collected.": "Antwé wéféwans wisi pou lajan ou wisivwè.", "Standard-rate reference.": "Wéféwans pou to nòmal-la.", "Enter locally verified rates and levies. Blank does not mean zero tax.": "Antwé to épi taks ou véwifyé lokalman. On champs vid pa vlé di zéwo taks.", "HCSL uses the service price including VAT when applicable. Confirm eligibility and current levy treatment.": "Lè i ka apliké, kalkilé HCSL asou pwi sèvis-la épi VAT. Konfimé si biznis ou kalifyé épi ki wèg ki ka apliké.", "BBD 5 per rental day, capped at BBD 35. The Car Rental Levy is excluded from the VAT base.": "BBD 5 pa jou lokasyon, jik BBD 35. Pa mété taks lokasyon motoka-a adan montan pou kalkilé VAT.", "Approved operators only from 1 October 2026. Confirm the PDL base and interplay with the rental levy before billing.": "Pou biznis apwouvé tousèl dépi 1 Òktòb 2026. Konfimé ki montan pou kalkilé PDL épi mannyè i ka maché épi taks lokasyon-an avan ou fè fakti.", "12% on qualifying vehicle hire. Excludes lease-to-own and hire purchase.": "12% asou lokasyon motoka ki kalifyé. Sa pa ka apliké pou lokasyon pou achté.", "Standard-rate reference. Verify rental and operator-specific treatment.": "Wéféwans pou to nòmal-la. Véwifyé wèg pou lokasyon épi pou biznis ou.", "Confirm whether your rental business qualifies for tourism treatment.": "Konfimé si biznis lokasyon ou kalifyé pou wèg touwis.", "17% standard reference. Temporary and discounted rates require date and transaction validation.": "17% kon wéféwans nòmal. Véwifyé dat épi twanzaksyon-an pou to tanpowè ében wédui.", "Confirm licensed tourism eligibility and effective date before using a reduced rate.": "Konfimé lisans touwis-la épi dat to wédui-a ka koumansé avan ou sèvi'y.", "Standard-rate reference. Confirm any applicable withholding independently.": "Wéféwans pou to nòmal-la. Konfimé si i ni lajan pou tjenn pou taks.", "Standard TVA reference.": "Wéféwans pou to TVA nòmal-la.", "The standard TCA rate is 10% under Article 186. Confirm applicability and the HTG exchange rate.": "To TCA nòmal-la sé 10% anba Atik 186. Konfimé si i ka apliké épi to chanj HTG-a.", "Health and Citizen Security Levy": "Taks pou Lasanté épi Sékirité Sitwayen", "Product Development Levy": "Taks pou Dévlòpman Pwodwi", "Vehicle Hire Stamp Duty": "Dwa tenm asou lokasyon motoka", "Local tax": "Taks lokal", "Approve this agreement text and the reviewed terms for new bookings? Blank values retain the settings shown.": "Apwouvé tèks kontwa sala épi kondisyon ou véwifyé pou nouvo wézèvasyon? Champs vid kay tjenn pawamèt apwézan.", "Record any deposit refund or application after reviewing the final balance.": "Apwé ou véwifyé balans final-la, matjé dépo ou wanbousé ében sa ou sèvi pou péyé.", "DEPOSIT": "DÉPO"};
+const l=text=>ui.lang==="acf"?(KWEYOL_TEXT[text]||text):ui.lang==="en"?(ENGLISH_LABELS[text]||text):text;
+const LANGS = {acf:"en-LC",en:"en-GB", fr:"fr-FR", es:"es-ES", ht:"fr-FR"};
 const ui = { view:"dashboard", lang: localStorage.getItem("caribbean_rental_lang") || "en", boardStart:null, filters:{status:"",q:""}, reportFrom:null, reportTo:null };
-if(!I18N[ui.lang]) ui.lang="fr";
+if(!I18N[ui.lang]) ui.lang="en";
 
 function t(k, vars){
   let s = (I18N[ui.lang] && I18N[ui.lang][k]) || I18N.en[k] || k;
@@ -618,8 +622,8 @@ function csv(rows){
 /* ------------------------------- state --------------------------------- */
 
 const DEMO_MODE=new URLSearchParams(location.search).get("workspace")!=="1";
-const checklist=["Radio","Roue de secours / Spare tyre","Clé roue / Wheel wrench","Cric / Jack","Manivelle / Crank"];
-const checklistInputs=()=>checklist.map((label,i)=>`<label><input style="width:auto" type="checkbox" name="item${i}"> ${label}</label>`).join(" ");
+const checklist=[l("Radio"),l("Roue de secours / Spare tyre"),l("Clé roue / Wheel wrench"),l("Cric / Jack"),l("Manivelle / Crank")];
+const checklistInputs=()=>checklist.map((label,i)=>`<label><input style="width:auto" type="checkbox" name="item${i}"> ${l(label)}</label>`).join(" ");
 const checkedItems=form=>checklist.map((_,i)=>Boolean(form.get("item"+i)));
 const LS_KEY="caribbean_rental_desk_v1"+(DEMO_MODE?"_demo":"");
 let db=null;
@@ -737,18 +741,21 @@ function recalcCharges(b,terms=contractTerms(b)){
 /* notice templates */
 const NOTICES = {
   confirm:{
+    acf:(b,v)=>`${contractTerms(b).companyName} — Wézèvasyon ${b.code} konfimé. Motoka ${v.make} ${v.model} (${v.plate}), dépi ${b.start} jik ${b.end}. Total ${usd(bookingTotal(b))}. Dépo ${usd(b.deposit.amountUSD)}. Mennen lisans ou, kat ID ou épi dépo-a.`,
     en:(b,v)=>`${contractTerms(b).companyName} — Booking ${b.code} confirmed. Vehicle ${v.make} ${v.model} (${v.plate}) from ${b.start} to ${b.end}. Total ${usd(bookingTotal(b))}. Deposit ${usd(b.deposit.amountUSD)}. Bring your licence, ID and deposit. `,
     fr:(b,v)=>`${contractTerms(b).companyName} — Réservation ${b.code} confirmée. Véhicule ${v.make} ${v.model} (${v.plate}) du ${b.start} au ${b.end}. Total ${usd(bookingTotal(b))}. Dépôt ${usd(b.deposit.amountUSD)}. Présentez permis, pièce d'identité et dépôt. `,
     es:(b,v)=>`${contractTerms(b).companyName} — Reserva ${b.code} confirmada. Vehículo ${v.make} ${v.model} (${v.plate}) del ${b.start} al ${b.end}. Total ${usd(bookingTotal(b))}. Depósito ${usd(b.deposit.amountUSD)}. Traiga licencia, identificación y depósito. Tel. (+509) 3761-5335.`,
     ht:(b,v)=>`${contractTerms(b).companyName} — Rezèvasyon ${b.code} konfime. Machin ${v.make} ${v.model} (${v.plate}) soti ${b.start} rive ${b.end}. Total ${usd(bookingTotal(b))}. Depo ${usd(b.deposit.amountUSD)}. Pote lisans, kat idantite ak depo. Tel. (+509) 3761-5335.`
   },
   checkout:{
+    acf:(b,v)=>`${contractTerms(b).companyName} — Nou bay motoka-a pou wézèvasyon ${b.code}. Plak ${v.plate}, kontè ${b.kmOut} km, gaz ${b.fuelOut}/8. Viwé épi motoka-a pa ${b.end} ${b.endTime||""}.`,
     en:(b,v)=>`${contractTerms(b).companyName} — Vehicle handed over for booking ${b.code}. ${v.plate}, odometer ${b.kmOut} km, fuel ${b.fuelOut}/8. Return by ${b.end}. Late returns are charged at the daily rate.`,
     fr:(b,v)=>`${contractTerms(b).companyName} — Véhicule remis pour la réservation ${b.code}. ${v.plate}, compteur ${b.kmOut} km, carburant ${b.fuelOut}/8. Retour avant le ${b.end}. Tout retard est facturé au tarif journalier.`,
     es:(b,v)=>`${contractTerms(b).companyName} — Vehículo entregado para la reserva ${b.code}. ${v.plate}, odómetro ${b.kmOut} km, combustible ${b.fuelOut}/8. Devolver antes del ${b.end}. Los retrasos se cobran a la tarifa diaria.`,
     ht:(b,v)=>`${contractTerms(b).companyName} — Machin remèt pou rezèvasyon ${b.code}. ${v.plate}, odometè ${b.kmOut} km, gaz ${b.fuelOut}/8. Retounen anvan ${b.end}. Reta faktire sou tarif pa jou.`
   },
   returned:{
+    acf:b=>`${contractTerms(b).companyName} — Wézèvasyon ${b.code} fèmé. Mèsi. Dépo: ${b.deposit.status==="refunded"?"wanbousé":b.deposit.status==="retained"?"sèvi pou péyé fwé":"an wévizyon"}.`,
     en:(b)=>`${contractTerms(b).companyName} — Booking ${b.code} closed. Thank you. Deposit: ${b.deposit.status==="refunded"?"refunded":b.deposit.status==="retained"?"applied to charges":"under review"}. `,
     fr:(b)=>`${contractTerms(b).companyName} — Réservation ${b.code} clôturée. Merci. Dépôt : ${b.deposit.status==="refunded"?"remboursé":b.deposit.status==="retained"?"retenu sur les frais":"en cours d'examen"}. `,
     es:(b)=>`${contractTerms(b).companyName} — Reserva ${b.code} cerrada. Gracias. Depósito: ${b.deposit.status==="refunded"?"reembolsado":b.deposit.status==="retained"?"aplicado a cargos":"en revisión"}. `,
@@ -764,7 +771,7 @@ const NOTICES = {
 function sendNotice(booking, template, lang, channels){
   const v=bookingVehicle(booking)||{make:"",model:"",plate:""};
   const body=template==="overdue"
-    ? `${db.settings.companyName} — ${booking.code}. Retour prévu / Return due ${booking.end} ${booking.endTime||""}. Merci de contacter / Please contact ${db.settings.phone}.`
+    ? lang==="acf" ? `${db.settings.companyName} — ${booking.code}. Dat witou: ${booking.end} ${booking.endTime||""}. Souplé kontaké ${db.settings.phone}.` : `${db.settings.companyName} — ${booking.code}. Retour prévu / Return due ${booking.end} ${booking.endTime||""}. Merci de contacter / Please contact ${db.settings.phone}.`
     : (NOTICES[template][lang]||NOTICES[template].en)(booking,v);
   (channels||booking.channels||["sms"]).forEach(ch=>{
     db.notices.unshift({
@@ -842,7 +849,7 @@ function seed(){
       rateCurrency:"USD", fxRate:132,
       minBillingDays:3, cleaningPenaltyUSD:10,
       cdwDeductibleUSD:600, theftAmountUSD:6000, fuelUnitChargeUSD:6,
-      defaultLang:"fr", channels:["sms","whatsapp"]
+      defaultLang:"en", channels:["sms","whatsapp"]
     },
     contract:{
       confirmed:true,
@@ -850,8 +857,8 @@ function seed(){
       ingestedAt:new Date().toISOString(),
       fields:[
         {key:"renter.full_name", label:"Nom du client / Name of lessee", type:"text", required:true},
-        {key:"renter.local_address", label:"Local address", type:"text", required:true},
-        {key:"renter.home_address", label:"Résidence / Home address", type:"text", required:false},
+        {key:"renter.local_address", label:l("Local address"), type:"text", required:true},
+        {key:"renter.home_address", label:l("Résidence / Home address"), type:"text", required:false},
         {key:"renter.phone", label:"Tél. / Phone", type:"tel", required:true},
         {key:"renter.tax_id", label:"NIF", type:"text", required:false},
         {key:"renter.license_number", label:"Permis de conduire", type:"text", required:true},
@@ -873,22 +880,22 @@ const CLAUSES = [];
 /* ------------------------------- views --------------------------------- */
 const VIEWS = {};
 const MARKET_PROFILES={
-  HT:["Haiti","HTG","TCA",10,0,"",false,0,0,"https://dgi.gouv.ht/wp-content/uploads/2026/10/Code-Fiscal.pdf","The standard TCA rate is 10% under Article 186. Confirm applicability and the HTG exchange rate."],
-  GP:["Guadeloupe","EUR","TVA",8.5,0,"",false,0,0,"https://www.impots.gouv.fr/professionnel/questions/quels-sont-les-differents-taux-de-tva-applicables-dans-les-dom","Standard TVA reference."],
-  MQ:["Martinique","EUR","TVA",8.5,0,"",false,0,0,"https://www.impots.gouv.fr/professionnel/questions/quels-sont-les-differents-taux-de-tva-applicables-dans-les-dom","Standard TVA reference."],
-  LC:["Saint Lucia","XCD","VAT",12.5,2.5,"Health and Citizen Security Levy",true,0,0,"https://attorneygeneralchambers.com/laws-of-saint-lucia/value-added-tax-act/section-10","HCSL uses the service price including VAT when applicable. Confirm eligibility and current levy treatment."],
-  BB:["Barbados — standard","BBD","VAT",17.5,0,"",false,5,35,"https://www.bra.gov.bb/Popular-Topics/Vehicle-Levies","BBD 5 per rental day, capped at BBD 35. The Car Rental Levy is excluded from the VAT base."],
-  BBA:["Barbados — approved rental operator","BBD","VAT",10,2.5,"Product Development Levy",false,5,35,"https://www.bra.gov.bb/News/Policy-Notes/Approved-Rental-Car-Companies","Approved operators only from 1 October 2026. Confirm the PDL base and interplay with the rental levy before billing."],
-  TC:["Turks and Caicos Islands","USD","Vehicle Hire Stamp Duty",12,0,"",false,0,0,"https://passports.gov.tc/revenue/vhsd","12% on qualifying vehicle hire. Excludes lease-to-own and hire purchase."],
-  AG:["Antigua and Barbuda","XCD","ABST",17,0,"",false,0,0,"https://www.oecd.org/en/publications/revenue-statistics-in-latin-america-and-the-caribbean-2026_2f21f131-en/full-report/tax-revenue-trends-1990-2024_c3c212d1.html","Standard-rate reference. Verify rental and operator-specific treatment."],
-  DM:["Dominica","XCD","VAT",15,0,"",false,0,0,"https://ird.ictu.gov.dm/index.php?Itemid=119&id=13&option=com_content&view=article","Standard-rate reference."],
-  GD:["Grenada","XCD","VAT",15,0,"",false,0,0,"https://www.ird.gd/taxes/value-added-tax","Confirm whether your rental business qualifies for tourism treatment."],
-  KN:["St. Kitts and Nevis","XCD","VAT",17,0,"",false,0,0,"https://www.sknis.gov.kn/2026/11/06/government-continues-to-take-the-lash-of-rising-costs-to-ease-the-burden-on-families-prime-minister-drew-shares/","17% standard reference. Temporary and discounted rates require date and transaction validation."],
-  VC:["St. Vincent and the Grenadines","XCD","VAT",16,0,"",false,0,0,"https://ird.gov.vc/index.php/faqs","Standard-rate reference."],
-  JM:["Jamaica","JMD","GCT",15,0,"",false,0,0,"https://taxsummaries.pwc.com/jamaica/corporate/other-taxes","Confirm licensed tourism eligibility and effective date before using a reduced rate."],
-  TT:["Trinidad and Tobago","TTD","VAT",12.5,0,"",false,0,0,"https://www.ird.gov.tt/VAT","Standard-rate reference."],
-  BS:["The Bahamas","BSD","VAT",10,0,"",false,0,0,"https://inlandrevenue.finance.gov.bs/value-added-tax/about-vat/","Standard-rate reference."],
-  DO:["Dominican Republic","DOP","ITBIS",18,0,"",false,0,0,"https://ws945695e.dgii.gov.do/cicloContribuyente/obligacionesTributarias/principalesImpuestos/Paginas/Itbis.aspx","Standard-rate reference. Confirm any applicable withholding independently."]
+  HT:["Haiti","HTG","TCA",10,0,"",false,0,0,"https://dgi.gouv.ht/wp-content/uploads/2026/10/Code-Fiscal.pdf",l("The standard TCA rate is 10% under Article 186. Confirm applicability and the HTG exchange rate.")],
+  GP:["Guadeloupe","EUR","TVA",8.5,0,"",false,0,0,"https://www.impots.gouv.fr/professionnel/questions/quels-sont-les-differents-taux-de-tva-applicables-dans-les-dom",l("Standard TVA reference.")],
+  MQ:["Martinique","EUR","TVA",8.5,0,"",false,0,0,"https://www.impots.gouv.fr/professionnel/questions/quels-sont-les-differents-taux-de-tva-applicables-dans-les-dom",l("Standard TVA reference.")],
+  LC:["Saint Lucia","XCD","VAT",12.5,2.5,"Health and Citizen Security Levy",true,0,0,"https://attorneygeneralchambers.com/laws-of-saint-lucia/value-added-tax-act/section-10",l("HCSL uses the service price including VAT when applicable. Confirm eligibility and current levy treatment.")],
+  BB:["Barbados — standard","BBD","VAT",17.5,0,"",false,5,35,"https://www.bra.gov.bb/Popular-Topics/Vehicle-Levies",l("BBD 5 per rental day, capped at BBD 35. The Car Rental Levy is excluded from the VAT base.")],
+  BBA:["Barbados — approved rental operator","BBD","VAT",10,2.5,"Product Development Levy",false,5,35,"https://www.bra.gov.bb/News/Policy-Notes/Approved-Rental-Car-Companies",l("Approved operators only from 1 October 2026. Confirm the PDL base and interplay with the rental levy before billing.")],
+  TC:["Turks and Caicos Islands","USD","Vehicle Hire Stamp Duty",12,0,"",false,0,0,"https://passports.gov.tc/revenue/vhsd",l("12% on qualifying vehicle hire. Excludes lease-to-own and hire purchase.")],
+  AG:["Antigua and Barbuda","XCD","ABST",17,0,"",false,0,0,"https://www.oecd.org/en/publications/revenue-statistics-in-latin-america-and-the-caribbean-2026_2f21f131-en/full-report/tax-revenue-trends-1990-2024_c3c212d1.html",l("Standard-rate reference. Verify rental and operator-specific treatment.")],
+  DM:["Dominica","XCD","VAT",15,0,"",false,0,0,"https://ird.ictu.gov.dm/index.php?Itemid=119&id=13&option=com_content&view=article",l("Standard-rate reference.")],
+  GD:["Grenada","XCD","VAT",15,0,"",false,0,0,"https://www.ird.gd/taxes/value-added-tax",l("Confirm whether your rental business qualifies for tourism treatment.")],
+  KN:["St. Kitts and Nevis","XCD","VAT",17,0,"",false,0,0,"https://www.sknis.gov.kn/2026/11/06/government-continues-to-take-the-lash-of-rising-costs-to-ease-the-burden-on-families-prime-minister-drew-shares/",l("17% standard reference. Temporary and discounted rates require date and transaction validation.")],
+  VC:["St. Vincent and the Grenadines","XCD","VAT",16,0,"",false,0,0,"https://ird.gov.vc/index.php/faqs",l("Standard-rate reference.")],
+  JM:["Jamaica","JMD","GCT",15,0,"",false,0,0,"https://taxsummaries.pwc.com/jamaica/corporate/other-taxes",l("Confirm licensed tourism eligibility and effective date before using a reduced rate.")],
+  TT:["Trinidad and Tobago","TTD","VAT",12.5,0,"",false,0,0,"https://www.ird.gov.tt/VAT",l("Standard-rate reference.")],
+  BS:["The Bahamas","BSD","VAT",10,0,"",false,0,0,"https://inlandrevenue.finance.gov.bs/value-added-tax/about-vat/",l("Standard-rate reference.")],
+  DO:["Dominican Republic","DOP","ITBIS",18,0,"",false,0,0,"https://ws945695e.dgii.gov.do/cicloContribuyente/obligacionesTributarias/principalesImpuestos/Paginas/Itbis.aspx",l("Standard-rate reference. Confirm any applicable withholding independently.")]
 };
 for(const [id,name,currency] of [
   ["AI","Anguilla","XCD"],["MS","Montserrat","XCD"],["VG","British Virgin Islands","USD"],
@@ -896,7 +903,7 @@ for(const [id,name,currency] of [
   ["AW","Aruba","AWG"],["CW","Curaçao","XCG"],["SX","Sint Maarten","XCG"],["MF","Saint Martin","EUR"],
   ["BL","Saint Barthélemy","EUR"],["BQ","Bonaire, Saba and Sint Eustatius","USD"],
   ["BZ","Belize","BZD"],["GY","Guyana","GYD"],["SR","Suriname","SRD"],["GF","French Guiana","EUR"],["OTHER","Other jurisdiction","USD"]
-]) MARKET_PROFILES[id]=[name,currency,"Local tax",null,0,"",false,0,0,"","Enter locally verified rates and levies. Blank does not mean zero tax."];
+]) MARKET_PROFILES[id]=[name,currency,"Local tax",null,0,"",false,0,0,"",l("Enter locally verified rates and levies. Blank does not mean zero tax.")];
 
 function profileFor(id){
   const [name,currency,taxName,tax,levy,levyName,levyOnTax,daily,cap,source,note]=MARKET_PROFILES[id];
@@ -943,17 +950,17 @@ VIEWS.market=function(){
   const p=db.settings.market||profileFor("LC");
   const number=(label,name,value,step="0.01",max="")=>`<label class="f"><span>${label}</span><input type="number" name="${name}" value="${esc(value??"")}" min="0" step="${step}" ${max?"max="+max:""} required></label>`;
   const check=(label,name,value)=>`<label><input style="width:auto" type="checkbox" name="${name}" ${value?"checked":""}> ${label}</label>`;
-  return `<div class="section-h"><h3>Caribbean taxes and service charges</h3></div>
-    <div class="card pad"><p>Choose a jurisdiction, confirm which rules apply to your operation, and save the profile for new bookings. Previously saved bookings keep their pricing settings.</p>
+  return `<div class="section-h"><h3>${l("Caribbean taxes and service charges")}</h3></div>
+    <div class="card pad"><p>${l("Choose a jurisdiction, confirm which rules apply to your operation, and save the profile for new bookings. Previously saved bookings keep their pricing settings.")}</p>
     <form id="marketForm"><div class="f3">
-      <label class="f"><span>Jurisdiction</span><select id="marketSelect" name="id">${Object.entries(MARKET_PROFILES).map(([id,row])=>`<option value="${id}" ${id===p.id?"selected":""}>${row[0]}</option>`).join("")}</select></label>
+      <label class="f"><span>${l("Jurisdiction")}</span><select id="marketSelect" name="id">${Object.entries(MARKET_PROFILES).map(([id,row])=>`<option value="${id}" ${id===p.id?"selected":""}>${row[0]}</option>`).join("")}</select></label>
       ${number("Local currency per USD","fx",p.fx,"0.000001")}
-      <label class="f"><span>Tax label</span><input name="taxName" value="${esc(p.taxName)}" required></label>
+      <label class="f"><span>${l("Tax label")}</span><input name="taxName" value="${esc(l(p.taxName))}" required></label>
       ${number("VAT / sales tax / duty (%)","tax",p.tax,"0.01","100")}
-      <label class="f"><span>Additional levy label</span><input name="levyName" value="${esc(p.levyName)}"></label>
+      <label class="f"><span>${l("Additional levy label")}</span><input name="levyName" value="${esc(l(p.levyName))}"></label>
       ${number("Additional levy (%)","levy",p.levy,"0.01","100")}
-      ${number("Rental levy per day ("+p.currency+")","daily",p.daily)}
-      ${number("Rental levy cap ("+p.currency+", 0 = uncapped)","cap",p.cap)}
+      ${number(l("Rental levy per day")+" ("+p.currency+")","daily",p.daily)}
+      ${number(l("Rental levy cap")+" ("+p.currency+", "+l("0 = uncapped")+")","cap",p.cap)}
       ${number("Operator service charge (%)","service",p.service,"0.01","100")}
     </div><div class="row">
       ${check("Collect main tax or duty","collect",p.collect)}
@@ -961,15 +968,15 @@ VIEWS.market=function(){
       ${check("Include fuel, cleaning and other charges in tax base","taxExtras",p.taxExtras)}
       ${check("Calculate percentage levy on subtotal plus main tax","levyOnTax",p.levyOnTax)}
     </div>
-    <p class="mini">${esc(p.note)} ${p.source?`<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">Source</a>`:""}</p>
-    <p class="mini">Rates are references as of 29 November 2026. Enter base rental rates before taxes, fees and levies. The ledger uses USD and the booking shows the local equivalent at its saved FX rate. Refundable deposits are shown separately.</p>
-    <div class="row"><button class="btn primary" id="saveMarket">Confirm and use for new bookings</button></div>
+    <p class="mini">${esc(l(p.note))} ${p.source?`<a href="${esc(p.source)}" target="_blank" rel="noopener noreferrer">${l("Source")}</a>`:""}</p>
+    <p class="mini">${l("Rates are references as of 29 November 2026. Enter base rental rates before taxes, fees and levies. The ledger uses USD and the booking shows the local equivalent at its saved FX rate. Refundable deposits are shown separately.")}</p>
+    <div class="row"><button class="btn primary" id="saveMarket">${l("Confirm and use for new bookings")}</button></div>
     </form></div>
-    <div class="card pad mt"><h3>Price preview</h3><div class="f3">
-      <label class="f"><span>Daily rental, before tax (USD)</span><input id="exampleRate" type="number" min="0" value="100"></label>
-      <label class="f"><span>Rental days</span><input id="exampleDays" type="number" min="1" value="3"></label>
+    <div class="card pad mt"><h3>${l("Price preview")}</h3><div class="f3">
+      <label class="f"><span>${l("Daily rental, before tax (USD)")}</span><input id="exampleRate" type="number" min="0" value="100"></label>
+      <label class="f"><span>${l("Rental days")}</span><input id="exampleDays" type="number" min="1" value="3"></label>
     </div><div id="priceExample" aria-live="polite"></div></div>
-    <div class="card pad mt"><h3>Regional charges export</h3><p class="mini">Exports current assessed charges per booking, with USD and local-currency equivalents. Use the separate payment journal for collections.</p><button class="btn" data-act="exportRegional">Export regional charges CSV</button></div>`;
+    <div class="card pad mt"><h3>${l("Regional charges export")}</h3><p class="mini">${l("Exports current assessed charges per booking, with USD and local-currency equivalents. Use the separate payment journal for collections.")}</p><button class="btn" data-act="exportRegional">${l("Export regional charges CSV")}</button></div>`;
 };
 VIEWS.market.after=function(){
   const form=$("#marketForm");
@@ -982,12 +989,12 @@ VIEWS.market.after=function(){
   };
   const price=()=>{
     const profile=read(), days=Number($("#exampleDays").value), rate=Number($("#exampleRate").value);
-    if(!usableProfile(profile)||!Number.isFinite(rate)||days<1||!Number.isInteger(days)||rate<0){ $("#priceExample").textContent="Complete the rates and exchange rate to calculate a price."; return; }
+    if(!usableProfile(profile)||!Number.isFinite(rate)||days<1||!Number.isInteger(days)||rate<0){ $("#priceExample").textContent=l("Complete the rates and exchange rate to calculate a price."); return; }
     const rental={type:"rental",amountUSD:round2(rate*days)};
     const rows=[{label:"Base rental",...rental},...pricingLines(profile,[rental],days)];
     const total=rows.reduce((s,row)=>s+row.amountUSD,0);
-    $("#priceExample").innerHTML=`<table>${rows.map(row=>`<tr><td>${esc(row.label)}</td><td>${marketAmount(row.amountUSD,profile)}</td><td>${usd(row.amountUSD)} USD</td></tr>`).join("")}
-      <tr><th>Total rental</th><th>${marketAmount(total,profile)}</th><th>${usd(total)} USD</th></tr></table>`;
+    $("#priceExample").innerHTML=`<table>${rows.map(row=>`<tr><td>${esc(l(row.label))}</td><td>${marketAmount(row.amountUSD,profile)}</td><td>${usd(row.amountUSD)} USD</td></tr>`).join("")}
+      <tr><th>${l("Total rental")}</th><th>${marketAmount(total,profile)}</th><th>${usd(total)} USD</th></tr></table>`;
   };
   $("#marketSelect").onchange=()=>{
     const saved=db.settings.market;
@@ -1000,9 +1007,9 @@ VIEWS.market.after=function(){
   form.onsubmit=e=>{
     e.preventDefault();
     const profile=read();
-    if(!usableProfile(profile)||!profile.taxName) return toast("Enter valid rates and exchange rate.","error");
+    if(!usableProfile(profile)||!profile.taxName) return toast(l("Enter valid rates and exchange rate."),"error");
     db.settings.market=profile;
-    if(save()){ render(); toast("Pricing profile saved"); }
+    if(save()){ render(); toast(l("Pricing profile saved")); }
   };
   price();
 };
@@ -1045,26 +1052,26 @@ VIEWS.dashboard = function(){
 
   return `
   <div class="card pad" style="margin-bottom:16px">
-    <div class="row"><strong>${DEMO_MODE?"MODE DÉMO · Données fictives / Sample data":"WORKSPACE · PRIVATE TO THIS BROWSER"}</strong>
-    <a class="btn sm" href="${DEMO_MODE?"?workspace=1":"?demo=1"}">${DEMO_MODE?"Ouvrir l’espace de travail / Open workspace":"Essayer la démo / Try sample data"}</a></div>
-    <p class="mini">Caribbean Rental Desk prototype. Use fictional information on the public site. Confirm your jurisdiction’s pricing rules before creating bookings.</p>
-    <button class="btn sm" data-act="nav" data-id="market">Set jurisdiction and preview pricing</button>
+    <div class="row"><strong>${DEMO_MODE?l("MODE DÉMO · Données fictives / Sample data"):l("WORKSPACE · PRIVATE TO THIS BROWSER")}</strong>
+    <a class="btn sm" href="${DEMO_MODE?"?workspace=1":"?demo=1"}">${DEMO_MODE?l("Ouvrir l’espace de travail / Open workspace"):l("Essayer la démo / Try sample data")}</a></div>
+    <p class="mini">${l("Caribbean Rental Desk prototype. Use fictional information on the public site. Confirm your jurisdiction’s pricing rules before creating bookings.")}</p>
+    <button class="btn sm" data-act="nav" data-id="market">${l("Set jurisdiction and preview pricing")}</button>
   </div>
   <div class="section-h"><h3>${t("d.title")}</h3><div class="spacer"></div><span class="mini">${fmtDate(T)}</span></div>
   ${!v.length || !db.contract.confirmed?`<section class="card pad" style="margin-bottom:16px">
-    <h3>Set up your rental desk</h3>
-    <p>Check your business details and operating rates, then add your fleet.</p>
+    <h3>${l("Set up your rental desk")}</h3>
+    <p>${l("Check your business details and operating rates, then add your fleet.")}</p>
     <div class="row"><button class="btn" data-act="nav" data-id="settings">${t("nav.settings")}</button>
     <button class="btn" data-act="nav" data-id="contract">${t("nav.contract")}</button>
     <button class="btn" data-act="newVehicle">${t("v.add")}</button></div>
-    <p class="mini">Use this file in one browser profile and download regular backups from Data.</p>
+    <p class="mini">${l("Use this file in one browser profile and download regular backups from Data.")}</p>
   </section>`:""}
   <div class="grid kpis">
     ${kpi(t("d.fleetSize"), v.length)}
     ${kpi(t("d.availableNow"), avail, "", "ok")}
     ${kpi(t("d.onHire"), onHire)}
     ${kpi(t("d.util"), util+"%", "", util<40?"warn":"ok")}
-    ${kpi(t("d.revenue"), usd(rev), "USD · excludes government taxes and levies")}
+    ${kpi(t("d.revenue"), usd(rev), l("USD · excludes government taxes and levies"))}
     ${kpi(t("d.overdue"), overdue.length, "", overdue.length?"bad":"ok")}
     ${kpi(t("d.openClaims"), claims, "", claims?"warn":"ok")}
     ${kpi(t("d.depositsHeld"), usd(held))}
@@ -1111,9 +1118,9 @@ VIEWS.dashboard = function(){
 VIEWS.contract = function(){
   const c=db.contract;
   return `
-  <div class="card pad"><strong>Operator rental agreement</strong>
-  <p class="mini">Use your own agreement for each operating business. Demo wording is for practice.</p></div>
-  <p class="sub">Upload a text-based PDF or TXT agreement, or paste the text. Review the full text and every proposed value before approval.</p>
+  <div class="card pad"><strong>${l("Operator rental agreement")}</strong>
+  <p class="mini">${l("Use your own agreement for each operating business. Demo wording is for practice.")}</p></div>
+  <p class="sub">${l("Upload a text-based PDF or TXT agreement, or paste the text. Review the full text and every proposed value before approval.")}</p>
   <div class="section-h"><h3>${t("ct.title")}</h3><div class="spacer"></div>
     ${c.confirmed?`<span class="badge b-paid">${t("ct.confirmed")}</span>`:`<span class="badge b-pending">${t("ct.notConfirmed")}</span>`}</div>
   <p class="sub" style="margin-top:-4px">${t("ct.sub")}</p>
@@ -1168,7 +1175,7 @@ VIEWS.contract.after = function(){
   const c=db.contract;
   const drawClauses=()=>{
     const lang=$("#clauseLang").value;
-    $("#clauseList").textContent=db.contract.text||"Upload an operator agreement to preview its text.";
+    $("#clauseList").textContent=db.contract.text||l("Upload an operator agreement to preview its text.");
     if(!CLAUSES.length) return;
     $("#clauseList").innerHTML=CLAUSES.map(cl=>`
       <div class="clause"><h4>${esc(cl.id.toUpperCase())}${lang==="fr"?" · canonical":""}</h4><p>${esc(cl[lang])}</p></div>`).join("");
@@ -1184,11 +1191,11 @@ VIEWS.contract.after = function(){
     if(!file) return;
     const field=$("#ctText"), button=$("#ctExtract");
     $("#ctResults").replaceChildren();
-    if(file.size>15*1024*1024) return toast("Choose an agreement file under 15 MB.","error");
+    if(file.size>15*1024*1024) return toast(l("Choose an agreement file under 15 MB."),"error");
     button.disabled=true;
     try{
       const result=/\.pdf$/i.test(file.name)?await readAgreementPDF(file):await file.text();
-      if(!result.trim()) throw new Error("No selectable text found. OCR the scan and paste the reviewed text.");
+      if(!result.trim()) throw new Error(l("No selectable text found. OCR the scan and paste the reviewed text."));
       if(field.isConnected && e.target.files[0]===file){
         field.value=result;
         source=file.name;
@@ -1211,7 +1218,7 @@ VIEWS.contract.after = function(){
           <td>${esc(r.label)}</td>
           <td><input type="text" data-ext="${i}" value="${esc(r.value)}" style="min-width:110px"></td>
           <td class="mono">${esc(r.target)}</td>
-          <td>${r.conf>=0.8?`<span class="badge b-paid">${r.value?"Matched":"Review"}</span>`:`<span class="badge b-pending">${r.value?"Matched":"Review"}</span>`}</td>
+          <td>${r.conf>=0.8?`<span class="badge b-paid">${r.value?l("Matched"):"Review"}</span>`:`<span class="badge b-pending">${r.value?l("Matched"):"Review"}</span>`}</td>
         </tr>`).join("")}
         </tbody>
       </table></div>
@@ -1243,7 +1250,7 @@ async function readAgreementPDF(file){
     useSystemFonts:true,stopAtErrors:true});
   try{
     const document=await task.promise;
-    if(document.numPages>60) throw new Error("Choose an agreement with 60 pages or fewer.");
+    if(document.numPages>60) throw new Error(l("Choose an agreement with 60 pages or fewer."));
     const pages=[];
     for(let i=1;i<=document.numPages;i++){
       const page=await document.getPage(i);
@@ -1269,7 +1276,7 @@ function extractContract(text){
   const fieldMap=[
     ["Nom du client / Name of lessee","renter.full_name"],
     ["Local address / Address in Haïti","renter.local_address"],
-    ["Résidence / Home address","renter.home_address"],
+    [l("Résidence / Home address"),"renter.home_address"],
     ["Tél. / Phone","renter.phone"],
     ["NIF / Social security #","renter.tax_id"],
     ["Permis de conduire / Driver's licence","renter.license_number"],
@@ -1291,10 +1298,10 @@ function applyContract(rows,text,source){
     const key=target.split(".")[1];
     if(!value.trim()) continue;
     if(!validNumber(value,key==="minBillingDays"?1:0) || (["minBillingDays","minimumDriverAge"].includes(key) && !Number.isInteger(Number(value))) || (key==="minimumDriverAge" && Number(value)>100))
-      return toast("Enter valid amounts or leave unmatched fields blank.","error");
+      return toast(l("Enter valid amounts or leave unmatched fields blank."),"error");
     amounts[key]=Number(value);
   }
-  if(!confirm("Approve this agreement text and the reviewed terms for new bookings? Blank values retain the settings shown.")) return;
+  if(!confirm(l("Approve this agreement text and the reviewed terms for new bookings? Blank values retain the settings shown."))) return;
   Object.assign(db.settings,amounts);
   db.contract={confirmed:true,source,ingestedAt:new Date().toISOString(),text,
     fields:rows.filter(r=>!r.target.startsWith("settings.") && r.value==="detected").map(r=>({key:r.target,label:r.label})),
@@ -1485,10 +1492,10 @@ VIEWS.board.after = function(){
 function reassignBooking(id, vehicleId, dayIdx){
   const b=db.bookings.find(x=>x.id===id); if(!b) return;
   const v=db.vehicles.find(x=>x.id===vehicleId); if(!v) return;
-  if(b.status!=="reserved" || bookingPaid(b)>0) return toast("Only unpaid reservations can be moved on the board.","error");
+  if(b.status!=="reserved" || bookingPaid(b)>0) return toast(l("Only unpaid reservations can be moved on the board."),"error");
   const dur=Math.max(0,diffDays(b.start,b.end));
   const start=addDays(ui.boardStart,dayIdx), end=addDays(start,dur);
-  if(b.market?.id==="BBA" && start<"2026-10-01") return toast("The approved Barbados rental profile starts on 1 October 2026.","error");
+  if(b.market?.id==="BBA" && start<"2026-10-01") return toast(l("The approved Barbados rental profile starts on 1 October 2026."),"error");
   if(!bookingAvailable(v,start,end,b) || !bookedDriverValid(b,end,start)) return toast(t("bd.conflict"),"error");
   b.vehicleId=vehicleId; b.start=start; b.end=end; b.pickupLocation=v.loc; b.returnLocation=v.loc; b.ratePerDay=v.dayRate;
   recalcCharges(b); if (!save()) return; render();
@@ -1526,7 +1533,7 @@ VIEWS.money = function(){
   const payments=[];
   db.bookings.forEach(b=>{
     (b.payments||[]).forEach(p=>payments.push({...p, booking:b}));
-    if(b.deposit && Number(b.deposit.amountUSD||0)>0) payments.push({id:"dep_"+b.id,method:b.deposit.method,amountUSD:b.deposit.amountUSD,currency:"USD",reference:"DEPOSIT",status:b.deposit.status,at:b.createdAt,booking:b,isDeposit:true});
+    if(b.deposit && Number(b.deposit.amountUSD||0)>0) payments.push({id:"dep_"+b.id,method:b.deposit.method,amountUSD:b.deposit.amountUSD,currency:"USD",reference:l("DEPOSIT"),status:b.deposit.status,at:b.createdAt,booking:b,isDeposit:true});
   });
   payments.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const recv=[...(db.receivables||[])];
@@ -1554,7 +1561,7 @@ VIEWS.money = function(){
         <td class="nowrap">${fmtDate(String(p.at).slice(0,10))}</td>
         <td>${esc(p.booking.code)}</td>
         <td>${esc(bookingCustomer(p.booking)?.name||"")}</td>
-        <td>${p.isDeposit?"DEPOSIT":esc(p.method)}</td>
+        <td>${p.isDeposit?l("DEPOSIT"):esc(p.method)}</td>
         <td class="mono">${esc(p.reference||"—")}</td>
         <td class="right">${usd(p.amountUSD)}</td>
         <td>${badge(p.status)}</td>
@@ -1583,11 +1590,11 @@ VIEWS.money = function(){
 
     <div class="card pad">
       <div class="section-h"><h3>${t("m.notices")}</h3><div class="spacer"></div>
-        <button class="btn sm" data-act="sendOverdue">Prepare overdue drafts</button></div>
+        <button class="btn sm" data-act="sendOverdue">${l("Prepare overdue drafts")}</button></div>
       <div class="list" style="max-height:420px;overflow:auto">
         ${db.notices.slice(0,40).map(n=>`
           <div class="item"><div class="t"><b>${esc(n.channel.toUpperCase())} · ${esc(n.to)}</b>
-          <span>${esc(n.body)}</span><button class="btn sm" data-act="copyNotice" data-id="${n.id}">Copy draft</button></div>
+          <span>${esc(n.body)}</span><button class="btn sm" data-act="copyNotice" data-id="${n.id}">${l("Copy draft")}</button></div>
           <span class="mini nowrap">${new Date(n.at).toLocaleString(LANGS[ui.lang])}</span></div>`).join("")||`<div class="mini">${t("m.none")}</div>`}
       </div>
     </div>
@@ -1698,12 +1705,12 @@ VIEWS.settings = function(){
       <label class="f"><span>${t("st.theft")}</span><input type="number" step="0.01" name="theftAmountUSD" value="${esc(s.theftAmountUSD)}"></label>
       <label class="f"><span>${t("st.fuelUnit")}</span><input type="number" step="0.01" name="fuelUnitChargeUSD" value="${esc(s.fuelUnitChargeUSD)}"></label>
     </div>
-    <label class="f"><span>Minimum driver age (0 disables check)</span><input type="number" name="minimumDriverAge" min="0" max="100" step="1" value="${Number(s.minimumDriverAge ?? 22)}" required></label>
-    <label class="f"><span>Default security deposit (USD)</span><input type="number" step="0.01" min="0" name="defaultDepositUSD" value="${Number(s.defaultDepositUSD ?? 200)}"></label>
+    <label class="f"><span>${l("Minimum driver age (0 disables check)")}</span><input type="number" name="minimumDriverAge" min="0" max="100" step="1" value="${Number(s.minimumDriverAge ?? 22)}" required></label>
+    <label class="f"><span>${l("Default security deposit (USD)")}</span><input type="number" step="0.01" min="0" name="defaultDepositUSD" value="${Number(s.defaultDepositUSD ?? 200)}"></label>
     <div class="sep"></div>
     <div class="row">
       <label class="f" style="min-width:200px"><span>${t("st.lang")}</span>
-        <select name="defaultLang">${["fr","ht","en","es"].map(l=>`<option value="${l}" ${s.defaultLang===l?"selected":""}>${l.toUpperCase()}</option>`).join("")}</select></label>
+        <select name="defaultLang">${Object.keys(LANGUAGE_NAMES).map(l=>`<option value="${l}" ${s.defaultLang===l?"selected":""}>${LANGUAGE_NAMES[l]}</option>`).join("")}</select></label>
       <div class="grow">
         <span class="mini">${t("st.channels")}</span>
         <div class="chips mt">
@@ -1729,7 +1736,7 @@ VIEWS.settings.after=function(){
     if(!f.get("companyName").trim() ||
         !Number.isInteger(Number(f.get("minBillingDays"))) || !validNumber(f.get("minBillingDays"),1) ||
         !["cleaningPenaltyUSD","cdwDeductibleUSD","theftAmountUSD","fuelUnitChargeUSD","defaultDepositUSD"].every(k=>validNumber(f.get(k))))
-      return toast("Review the company name, exchange rate and contract amounts.","error");
+      return toast(l("Review the company name, exchange rate and contract amounts."),"error");
     ["companyName","phone","address","email"].forEach(k=>s[k]=f.get(k)||"");
     ["minBillingDays","cleaningPenaltyUSD","cdwDeductibleUSD","theftAmountUSD","fuelUnitChargeUSD","defaultDepositUSD","minimumDriverAge"].forEach(k=>s[k]=Number(f.get(k))||0);
     s.defaultLang=f.get("defaultLang");
@@ -1742,34 +1749,34 @@ VIEWS.settings.after=function(){
 VIEWS.data = function(){
   return `
   <div class="section-h"><h3>${t("dt.title")}</h3></div>
-  <p class="sub">Records are stored in this browser profile. Back up regularly. A backup contains private renter information.</p>
+  <p class="sub">${l("Records are stored in this browser profile. Back up regularly. A backup contains private renter information.")}</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
     <div class="card pad">
       <h3>${t("dt.export")}</h3>
-      <p class="mini">Back up vehicles, customers, bookings, deposits, charges, claims and message drafts.</p>
+      <p class="mini">${l("Back up vehicles, customers, bookings, deposits, charges, claims and message drafts.")}</p>
       <button class="btn primary" data-act="exportJson">${t("dt.export")}</button>
     </div>
     <div class="card pad">
       <h3>${t("dt.import")}</h3>
-      <p class="mini">Restore a backup into this browser. This replaces the current records.</p>
+      <p class="mini">${l("Restore a backup into this browser. This replaces the current records.")}</p>
       <input type="file" id="impFile" accept=".json" class="mt">
     </div>
     <div class="card pad">
       <h3>${t("dt.schema")}</h3>
-      <p class="mini">Table + column contract for Supabase/Lovable.</p>
+      <p class="mini">${l("Table + column contract for Supabase/Lovable.")}</p>
       <button class="btn" data-act="exportSchema">${t("dt.schema")}</button>
     </div>
     <div class="card pad">
       <h3>${t("dt.reset")}</h3>
-      <p class="mini">Clear records on this browser. Download a backup first.</p>
+      <p class="mini">${l("Clear records on this browser. Download a backup first.")}</p>
       <button class="btn danger" data-act="resetAll">${t("dt.reset")}</button>
     </div>
   </div>
 
   <div class="card pad mt2">
-    <div class="section-h"><h3>Migration map</h3></div>
+    <div class="section-h"><h3>${l("Migration map")}</h3></div>
     <table>
-      <thead><tr><th>Table</th><th>Primary key</th><th>Key columns</th></tr></thead>
+      <thead><tr><th>${l("Table")}</th><th>${l("Primary key")}</th><th>${l("Key columns")}</th></tr></thead>
       <tbody>
         <tr><td class="mono">vehicles</td><td class="mono">id</td><td class="mono">plate, make, model, year, category, location, status, odometer, day_rate, insurance_expiry, inspection_due</td></tr>
         <tr><td class="mono">customers</td><td class="mono">id</td><td class="mono">name, phone, email, local_address, home_address, tax_id, license, license_expiry, dob, lang</td></tr>
@@ -1832,7 +1839,7 @@ function shrink(file, max){
   max=max||900;
   return new Promise((res,reject)=>{
     const img=new Image(), fr=new FileReader();
-    img.onerror=fr.onerror=()=>reject(new Error("Choose a valid image file."));
+    img.onerror=fr.onerror=()=>reject(new Error(l("Choose a valid image file.")));
     fr.onload=()=>{ img.onload=()=>{
       const sc=Math.min(1,max/Math.max(img.width,img.height));
       const c=document.createElement("canvas");
@@ -1851,10 +1858,10 @@ function photoStrip(arr, id){
 /* --------------------------- booking creation -------------------------- */
 function openBooking(prefill){
   const T=todayISO();
-  if(!usableProfile(db.settings.market)){ ui.view="market"; render(); return toast("Confirm jurisdiction pricing first.","error"); }
-  if(!db.contract.confirmed) { ui.view="contract"; render(); return toast("Review and approve your rental terms first.","error"); }
+  if(!usableProfile(db.settings.market)){ ui.view="market"; render(); return toast(l("Confirm jurisdiction pricing first."),"error"); }
+  if(!db.contract.confirmed) { ui.view="contract"; render(); return toast(l("Review and approve your rental terms first."),"error"); }
   const cars=db.vehicles.filter(v=>!blockedVehicle(v));
-  if(!cars.length) return toast("Add an available vehicle first.","error");
+  if(!cars.length) return toast(l("Add an available vehicle first."),"error");
   const body=`
   <form id="bkForm">
     <div class="section-h"><h3>${t("b.renterInfo")}</h3></div>
@@ -1870,8 +1877,8 @@ function openBooking(prefill){
       <label class="f"><span>${t("b.license")}</span><input type="text" name="license" id="bkLicense" required></label>
       <label class="f"><span>${t("b.licenseExp")}</span><input type="date" name="licenseExpiry" id="bkLicExp" required></label>
       <label class="f"><span>${t("c.location")} </span><input type="text" name="localAddress" id="bkLocal" required></label>
-      <label class="f"><span>Résidence / Home address</span><input name="homeAddress" id="bkHome"></label>
-      <label class="f"><span>Renter date of birth</span><input type="date" name="dob" id="bkDob"></label>
+      <label class="f"><span>${l("Résidence / Home address")}</span><input name="homeAddress" id="bkHome"></label>
+      <label class="f"><span>${l("Renter date of birth")}</span><input type="date" name="dob" id="bkDob"></label>
       <label class="f"><span>NIF</span><input type="text" name="taxId" id="bkTax"></label>
     </div>
 
@@ -1884,21 +1891,21 @@ function openBooking(prefill){
         </select></label>
       <label class="f"><span>${t("c.start")}</span><input type="date" name="start" id="bkStart" value="${T}" required></label>
       <label class="f"><span>${t("c.end")}</span><input type="date" name="end" id="bkEnd" value="${addDays(T,3)}" required></label>
-      <label class="f"><span>Heure de départ / Pickup time</span><input type="time" id="bkStartTime" name="startTime" value="${new Date().toTimeString().slice(0,5)}" required></label>
-      <label class="f"><span>Heure de retour / Return time</span><input type="time" id="bkEndTime" name="endTime" value="${new Date().toTimeString().slice(0,5)}" required></label>
-      <label class="f"><span>À payer par / Payer (if different)</span><input name="payer"></label>
-      <label class="f"><span>EPD / LDW</span><select name="waiver" required><option value="">Choisir / Select</option><option value="accepted">Acceptée / Accepted</option><option value="declined">Refusée / Declined</option></select></label>
+      <label class="f"><span>${l("Heure de départ / Pickup time")}</span><input type="time" id="bkStartTime" name="startTime" value="${new Date().toTimeString().slice(0,5)}" required></label>
+      <label class="f"><span>${l("Heure de retour / Return time")}</span><input type="time" id="bkEndTime" name="endTime" value="${new Date().toTimeString().slice(0,5)}" required></label>
+      <label class="f"><span>${l("À payer par / Payer (if different)")}</span><input name="payer"></label>
+      <label class="f"><span>EPD / LDW</span><select name="waiver" required><option value="">${l("Choisir / Select")}</option><option value="accepted">${l("Acceptée / Accepted")}</option><option value="declined">${l("Refusée / Declined")}</option></select></label>
       <label class="f"><span>${t("c.rate")} (USD${t("c.perDay")})</span><input type="number" step="0.01" name="ratePerDay" id="bkRate" required></label>
       <label class="f"><span>${t("b.depositAmt")}</span><input type="number" step="0.01" name="depositUSD" id="bkDep" min="0" value="${Number(db.settings.defaultDepositUSD ?? 200)}"></label>
       <label class="f"><span>${t("b.payMethod")}</span>
         <select name="method" id="bkMethod">
           <option value="moncash">MonCash</option><option value="natcash">NatCash</option>
-          <option value="card">Visa / Mastercard</option><option value="amex">AMEX</option><option value="cash">Cash</option>
+          <option value="card">Visa / Mastercard</option><option value="amex">AMEX</option><option value="cash">${l("Cash")}</option>
         </select></label>
       <label class="f"><span>${t("c.from")} — ${t("c.location")}</span><input type="text" name="pickupLocation" id="bkPick"></label>
       <label class="f"><span>${t("c.to")} — ${t("c.location")}</span><input type="text" name="returnLocation" id="bkRet"></label>
       <label class="f"><span>${t("b.msgLang")}</span>
-        <select name="lang" id="bkLang">${["fr","ht","en","es"].map(l=>`<option value="${l}" ${l===ui.lang?"selected":""}>${l.toUpperCase()}</option>`).join("")}</select></label>
+        <select name="lang" id="bkLang">${Object.keys(LANGUAGE_NAMES).map(l=>`<option value="${l}" ${l===(db.settings.defaultLang||"en")?"selected":""}>${LANGUAGE_NAMES[l]}</option>`).join("")}</select></label>
     </div>
 
     <div class="sep"></div>
@@ -1907,14 +1914,14 @@ function openBooking(prefill){
       <label class="f"><span>${t("c.name")}</span><input type="text" name="drvName"></label>
       <label class="f"><span>${t("c.phone")}</span><input type="tel" name="drvPhone"></label>
       <label class="f"><span>${t("b.licenseExp")}</span><input type="date" name="drvExp"></label>
-      <label class="f"><span>Additional driver licence number</span><input name="drvLicense"></label>
-      <label class="f"><span>Additional driver date of birth</span><input type="date" name="drvDob"></label>
-      <label class="f"><span>NIF du chauffeur / Driver tax ID</span><input name="drvTax"></label>
+      <label class="f"><span>${l("Additional driver licence number")}</span><input name="drvLicense"></label>
+      <label class="f"><span>${l("Additional driver date of birth")}</span><input type="date" name="drvDob"></label>
+      <label class="f"><span>${l("NIF du chauffeur / Driver tax ID")}</span><input name="drvTax"></label>
       <label class="f"><span>${t("b.reference")} — ${t("c.name")}</span><input type="text" name="refName"></label>
       <label class="f"><span>${t("c.phone")}</span><input type="tel" name="refPhone"></label>
-      <label class="f"><span>Adresse de référence / Reference address</span><input name="refAddress"></label>
-      <label class="f"><span>CIN / NIF de référence</span><input name="refTax"></label>
-      <label class="f"><span>Lieu de travail / Reference workplace</span><input name="refWork"></label>
+      <label class="f"><span>${l("Adresse de référence / Reference address")}</span><input name="refAddress"></label>
+      <label class="f"><span>${l("CIN / NIF de référence")}</span><input name="refTax"></label>
+      <label class="f"><span>${l("Lieu de travail / Reference workplace")}</span><input name="refWork"></label>
       <label class="f"><span><input type="checkbox" name="upgrade" style="width:auto"> Surclassement accepté / Upgrade accepted</span></label>
       <label class="f"><span>${t("c.notes")}</span><input type="text" name="notes"></label>
     </div>
@@ -1942,7 +1949,7 @@ function openBooking(prefill){
     if(c){
       set("#bkName",c.name); set("#bkPhone",c.phone); set("#bkEmail",c.email);
       set("#bkLicense",c.license); set("#bkLicExp",c.licenseExpiry);
-      set("#bkLocal",c.localAddress); set("#bkHome",c.homeAddress); set("#bkTax",c.taxId); set("#bkDob",c.dob); set("#bkLang",c.lang||ui.lang);
+      set("#bkLocal",c.localAddress); set("#bkHome",c.homeAddress); set("#bkTax",c.taxId); set("#bkDob",c.dob); set("#bkLang",c.lang||db.settings.defaultLang||"en");
     } else {
       ["#bkName","#bkPhone","#bkEmail","#bkLicense","#bkLicExp","#bkLocal","#bkHome","#bkTax","#bkDob"].forEach(s=>set(s,""));
     }
@@ -1964,8 +1971,8 @@ function openBooking(prefill){
         <div><div class="mini">${t("b.billedDays")}</div><div class="big">${billed}</div></div>
         <div><div class="mini">${t("c.total")}</div><div class="big">${usd(gross)}</div></div>
         <div><div class="mini">${t("c.deposit")}</div><div class="big">${usd(Number($("#bkDep").value||0))}</div></div>
-        <div><div class="mini">Local total · ${esc(market.name)}</div><div class="big">${marketAmount(gross,market)}</div></div>
-      </div><p class="mini">${lines.map(line=>esc(line.label)+" "+marketAmount(line.amountUSD,market)).join(" · ")}</p>`;
+        <div><div class="mini">${l("Local total")} · ${esc(market.name)}</div><div class="big">${marketAmount(gross,market)}</div></div>
+      </div><p class="mini">${lines.map(line=>esc(l(line.label))+" "+marketAmount(line.amountUSD,market)).join(" · ")}</p>`;
   };
 
   $("#bkCust").addEventListener("change",fillCustomer);
@@ -1981,17 +1988,17 @@ function openBooking(prefill){
     const vehId=f.get("vehicleId");
     const vehicle=db.vehicles.find(v=>v.id===vehId);
     const start=f.get("start"), end=f.get("end"), startTime=f.get("startTime"), endTime=f.get("endTime");
-    if(db.settings.market.id==="BBA" && start<"2026-10-01") return toast("The approved Barbados rental profile starts on 1 October 2026.","error");
-    if(!start||!end||rentalMoment(start,startTime)>=rentalMoment(end,endTime)) return toast("End date must be after start date","error");
-    if(!bookingAvailable(vehicle,start,end,null,startTime,endTime)) return toast("Vehicle is unavailable or its documents expire before return.","error");
-    if(!validNumber(f.get("ratePerDay"),0.01) || !validNumber(f.get("depositUSD"))) return toast("Enter a valid rate and deposit.","error");
-    if(["name","license","phone","localAddress"].some(k=>!f.get(k).trim())) return toast("Complete renter details.","error");
+    if(db.settings.market.id==="BBA" && start<"2026-10-01") return toast(l("The approved Barbados rental profile starts on 1 October 2026."),"error");
+    if(!start||!end||rentalMoment(start,startTime)>=rentalMoment(end,endTime)) return toast(l("End date must be after start date"),"error");
+    if(!bookingAvailable(vehicle,start,end,null,startTime,endTime)) return toast(l("Vehicle is unavailable or its documents expire before return."),"error");
+    if(!validNumber(f.get("ratePerDay"),0.01) || !validNumber(f.get("depositUSD"))) return toast(l("Enter a valid rate and deposit."),"error");
+    if(["name","license","phone","localAddress"].some(k=>!f.get(k).trim())) return toast(l("Complete renter details."),"error");
     const minAge=Number(db.settings.minimumDriverAge ?? 22);
-    if(!eligibleAge(f.get("dob"),start,minAge)) return toast("Check the renter date of birth and minimum driver age.","error");
+    if(!eligibleAge(f.get("dob"),start,minAge)) return toast(l("Check the renter date of birth and minimum driver age."),"error");
     if(["drvName","drvLicense","drvPhone","drvExp","drvDob"].some(k=>f.get(k)) &&
         (!f.get("drvName").trim() || !f.get("drvLicense").trim() || !f.get("drvExp") || f.get("drvExp")<end || !eligibleAge(f.get("drvDob"),start,minAge)))
-      return toast("Check the additional driver's name, licence, date of birth and expiry.","error");
-    if(Boolean(f.get("refName").trim())!==Boolean(f.get("refPhone").trim())) return toast("Enter both reference name and phone.","error");
+      return toast(l("Check the additional driver's name, licence, date of birth and expiry."),"error");
+    if(Boolean(f.get("refName").trim())!==Boolean(f.get("refPhone").trim())) return toast(l("Enter both reference name and phone."),"error");
     const custId=f.get("customerId");
     let cust=db.customers.find(c=>c.id===custId);
     const licExp=f.get("licenseExpiry");
@@ -2018,7 +2025,7 @@ function openBooking(prefill){
       payments:[],pickupLocation:f.get("pickupLocation")||"",returnLocation:f.get("returnLocation")||"",
       kmOut:null,kmIn:null,fuelOut:8,fuelIn:8,photosOut:[],photosIn:[],
       notes:f.get("notes")||"",createdAt:new Date().toISOString(),checkedOutAt:null,returnedAt:null,
-      lang:f.get("lang")||ui.lang,
+      lang:f.get("lang")||db.settings.defaultLang||"en",
       channels:["sms","whatsapp","email"].filter(c=>f.get("ch_"+c))
     };
     recalcCharges(b);
@@ -2074,7 +2081,7 @@ function openBookingDetail(id){
     <table>
       <thead><tr><th>${t("b.chargeType")}</th><th>${t("c.details")}</th><th class="right">${t("c.amount")}</th><th></th></tr></thead>
       <tbody>${b.charges.map(ch=>`<tr>
-        <td>${esc(ch.regional?ch.label:t("ch."+ch.type))}</td><td>${esc(ch.label)}</td>
+        <td>${esc(ch.regional?l(ch.label):t("ch."+ch.type))}</td><td>${esc(ch.regional?l(ch.label):ch.label)}</td>
         <td class="right">${usd(ch.amountUSD)}</td>
         <td>${ch.type!=="rental"&&!ch.regional?`<button class="btn sm danger" data-act="delCharge" data-id="${b.id}:${ch.id}">✕</button>`:""}</td>
       </tr>`).join("")}
@@ -2089,17 +2096,17 @@ function openBookingDetail(id){
         <div class="big">${usd(b.deposit.amountUSD)}</div>
         <div class="mini">${badge(b.deposit.status)} · ${esc(b.deposit.method||"")}</div>
         <div class="row mt">
-          ${b.deposit.status==="pending" && b.status==="reserved"?`<button class="btn sm" data-act="receiveDeposit" data-id="${b.id}">Record deposit</button>`:""}
+          ${b.deposit.status==="pending" && b.status==="reserved"?`<button class="btn sm" data-act="receiveDeposit" data-id="${b.id}">${l("Record deposit")}</button>`:""}
           ${b.deposit.status==="held" && ["returned","cancelled"].includes(b.status)?`
-            <button class="btn sm" data-act="refundDep" data-id="${b.id}">Record release</button>
-            ${b.status==="returned"&&bookingBalance(b)>0?`<button class="btn sm" data-act="retainDep" data-id="${b.id}">Apply to balance</button>`:""}`:""}
+            <button class="btn sm" data-act="refundDep" data-id="${b.id}">${l("Record release")}</button>
+            ${b.status==="returned"&&bookingBalance(b)>0?`<button class="btn sm" data-act="retainDep" data-id="${b.id}">${l("Apply to balance")}</button>`:""}`:""}
         </div>
       </div>
       <div class="card pad">
         <div class="section-h"><h3>${t("b.payment")}</h3></div>
-        <p>Balance <b>${usd(bookingBalance(b))}</b></p>
-        ${b.status!=="cancelled"&&bookingBalance(b)>0?`<button class="btn sm" data-act="recordPayment" data-id="${b.id}">Record payment</button>`:""}
-        <button class="btn sm" data-act="statement" data-id="${b.id}">Print rental statement</button>
+        <p>${t("c.balance")} <b>${usd(bookingBalance(b))}</b></p>
+        ${b.status!=="cancelled"&&bookingBalance(b)>0?`<button class="btn sm" data-act="recordPayment" data-id="${b.id}">${l("Record payment")}</button>`:""}
+        <button class="btn sm" data-act="statement" data-id="${b.id}">${l("Print rental statement")}</button>
         ${b.payments.map(p=>`<div class="item" style="border:0;padding:4px 0">
           <div class="t"><b>${esc(p.method.toUpperCase())} · ${usd(p.amountUSD)}</b>
           <span>${esc(p.reference||"")} · ${esc(p.currency)} ${num(p.amountLocal)}</span></div>
@@ -2141,8 +2148,8 @@ function openCheckout(id){
       </div>
       <label class="f"><span>${t("c.notes")}</span><textarea name="notes"></textarea></label>
       <label><input type="checkbox" name="signed" style="width:auto"> Signed rental agreement is on file</label>
-      <fieldset><legend>Vérification au départ / Pickup checklist</legend>${checklistInputs()}
-      <label class="f"><span>Dommages existants / Existing damage</span><input name="existingDamage"></label></fieldset>
+      <fieldset><legend>${l("Vérification au départ / Pickup checklist")}</legend>${checklistInputs()}
+      <label class="f"><span>${l("Dommages existants / Existing damage")}</span><input name="existingDamage"></label></fieldset>
 
       <div id="coStrip"></div>
 
@@ -2167,13 +2174,13 @@ function openCheckout(id){
   $("#coSubmit").addEventListener("click",()=>{
     if(!validForm("#coForm") || b.status!=="reserved") return;
     const f=new FormData($("#coForm"));
-    if(localMoment()<rentalMoment(b.start,b.startTime) || localMoment()>=rentalMoment(b.end,b.endTime)) return toast("Checkout must fall within the reservation dates.","error");
+    if(localMoment()<rentalMoment(b.start,b.startTime) || localMoment()>=rentalMoment(b.end,b.endTime)) return toast(l("Checkout must fall within the reservation dates."),"error");
     if(!bookingAvailable(v,b.start,b.end,b) || !bookedDriverValid(b,b.end) ||
       db.bookings.some(x=>x.id!==b.id && x.vehicleId===v.id && x.status==="on_hire"))
-      return toast("Resolve vehicle availability or driver eligibility first.","error");
-    if(b.deposit.amountUSD>0 && b.deposit.status!=="held") return toast("Record the deposit before checkout.","error");
-    if(!f.get("signed")) return toast("Confirm the signed agreement before checkout.","error");
-    if(!validNumber(f.get("kmOut"),v.odo||0)) return toast("Enter an odometer reading at least as high as the fleet record.","error");
+      return toast(l("Resolve vehicle availability or driver eligibility first."),"error");
+    if(b.deposit.amountUSD>0 && b.deposit.status!=="held") return toast(l("Record the deposit before checkout."),"error");
+    if(!f.get("signed")) return toast(l("Confirm the signed agreement before checkout."),"error");
+    if(!validNumber(f.get("kmOut"),v.odo||0)) return toast(l("Enter an odometer reading at least as high as the fleet record."),"error");
     b.signedAt=new Date().toISOString();
     b.itemsOut=checkedItems(f); b.existingDamage=f.get("existingDamage");
     b.actualStartTime=new Date().toTimeString().slice(0,5);
@@ -2205,13 +2212,13 @@ function openCheckin(id){
         <label class="f"><span><input type="checkbox" name="acc" id="ciAcc" checked style="width:auto"> ${t("b.accessories")}</span></label>
       </div>
       <label class="f"><span>${t("b.photos")}</span><input type="file" id="ciPhotos" accept="image/*" multiple></label>
-      <fieldset><legend>Vérification au retour / Return checklist</legend>${checklistInputs()}</fieldset>
-      <label class="f"><span>Heure de retour / Return time</span><input type="time" name="actualEndTime" id="ciTime" value="${new Date().toTimeString().slice(0,5)}" required></label>
-      <label class="f"><span>Frais de ravitaillement confirmés / Confirmed refuelling charge (USD)</span><input type="number" min="0" step="0.01" id="ciFuelOverride" placeholder="Use configured tariff"></label>
+      <fieldset><legend>${l("Vérification au retour / Return checklist")}</legend>${checklistInputs()}</fieldset>
+      <label class="f"><span>${l("Heure de retour / Return time")}</span><input type="time" name="actualEndTime" id="ciTime" value="${new Date().toTimeString().slice(0,5)}" required></label>
+      <label class="f"><span>${l("Frais de ravitaillement confirmés / Confirmed refuelling charge (USD)")}</span><input type="number" min="0" step="0.01" id="ciFuelOverride" placeholder="${l("Use configured tariff")}"></label>
       <div id="ciStrip"></div>
       <div class="card pad mt" id="ciPreview" style="background:#f8fafc"></div>
       <div class="sep"></div>
-      <p class="mini">Record any deposit refund or application after reviewing the final balance.</p>
+      <p class="mini">${l("Record any deposit refund or application after reviewing the final balance.")}</p>
     </form>`;
   modal(t("b.checkin")+" · "+b.code, body, `
     <button class="btn" data-x4>${t("c.cancel")}</button>
@@ -2256,7 +2263,7 @@ function openCheckin(id){
   $("#ciSubmit").addEventListener("click",()=>{
     if(!validForm("#ciForm") || b.status!=="on_hire") return;
     if(rentalMoment($("#ciDate").value,$("#ciTime").value)<rentalMoment(b.checkedOutAt,b.actualStartTime) || rentalMoment($("#ciDate").value,$("#ciTime").value)>localMoment() || !validNumber($("#ciKm").value,b.kmOut))
-      return toast("Check the return date and odometer.","error");
+      return toast(l("Check the return date and odometer."),"error");
     const {lines}=compute();
     const ret=$("#ciDate").value||todayISO();
     lines.forEach(([label,amt],i)=>b.charges.push({id:uid("ch"),type:i===0&&label.indexOf("×")>0?"late":label.indexOf("/8")>0?"fuel":"cleaning",label,amountUSD:amt}));
@@ -2285,7 +2292,7 @@ function openEditBooking(id){
         <label class="f"><span>${t("c.rate")}</span><input type="number" step="0.01" name="ratePerDay" value="${b.ratePerDay}"></label>
         <label class="f"><span>${t("c.start")}</span><input type="date" name="start" value="${b.start}"></label>
         <label class="f"><span>${t("c.end")}</span><input type="date" name="end" value="${b.end}" required></label>
-        <label class="f"><span>Heure de retour / Return time</span><input name="endTime" type="time" value="${esc(b.endTime||"00:00")}" required></label>
+        <label class="f"><span>${l("Heure de retour / Return time")}</span><input name="endTime" type="time" value="${esc(b.endTime||"00:00")}" required></label>
       </div>
     </form>`;
   modal(t("b.extend"),body,`
@@ -2296,14 +2303,14 @@ function openEditBooking(id){
     if(!validForm("#edForm") || !activeRental(b)) return;
     const f=new FormData($("#edForm"));
     const vid=f.get("vehicleId"), s=f.get("start"), e=f.get("end"), endTime=f.get("endTime");
-    if(b.market?.id==="BBA" && s<"2026-10-01") return toast("The approved Barbados rental profile starts on 1 October 2026.","error");
-    if(!s || !e || rentalMoment(s,b.startTime)>=rentalMoment(e,endTime) || !validNumber(f.get("ratePerDay"),0.01)) return toast("End date must be after start","error");
+    if(b.market?.id==="BBA" && s<"2026-10-01") return toast(l("The approved Barbados rental profile starts on 1 October 2026."),"error");
+    if(!s || !e || rentalMoment(s,b.startTime)>=rentalMoment(e,endTime) || !validNumber(f.get("ratePerDay"),0.01)) return toast(l("End date must be after start"),"error");
     if(b.status==="on_hire" && (vid!==b.vehicleId || s!==b.start || rentalMoment(e,endTime)<rentalMoment(b.end,b.endTime) || Number(f.get("ratePerDay"))!==b.ratePerDay))
-      return toast("An open rental can only be extended.","error");
+      return toast(l("An open rental can only be extended."),"error");
     if(!bookingAvailable(db.vehicles.find(v=>v.id===vid),s,e,b,b.startTime,endTime) || !bookedDriverValid(b,e,s)) return toast(t("bd.conflict"),"error");
     const revision={...b,start:s,end:e,endTime,ratePerDay:Number(f.get("ratePerDay"))};
     recalcCharges(revision);
-    if(bookingBalance(revision)<0) return toast("This change would leave an overpayment.","error");
+    if(bookingBalance(revision)<0) return toast(l("This change would leave an overpayment."),"error");
     if(vid!==b.vehicleId){ b.pickupLocation=db.vehicles.find(v=>v.id===vid).loc; b.returnLocation=b.pickupLocation; }
     b.vehicleId=vid; b.start=s; b.end=e; b.endTime=endTime; b.ratePerDay=Number(f.get("ratePerDay")||0);
     recalcCharges(b); if (!save()) return; closeModal(); render(); toast(t("c.saved"));
@@ -2349,9 +2356,9 @@ function openClaim(id){
           <select name="type" id="clType">
             <option value="cdw">${t("ch.cdw")} — ${usd(terms.cdwDeductibleUSD)}</option>
             <option value="theft">${t("ch.theft")} — ${usd(terms.theftAmountUSD)}</option>
-            <option value="vandalism">Vandalism</option>
+            <option value="vandalism">${l("Vandalism")}</option>
           </select></label>
-        <label class="f"><span>${t("b.claimAmt")}</span><input type="number" step="0.01" id="clAmt" name="amount" required placeholder="Approved claim amount"></label>
+        <label class="f"><span>${t("b.claimAmt")}</span><input type="number" step="0.01" id="clAmt" name="amount" required placeholder="${l("Approved claim amount")}"></label>
       </div>
 
     </form>`;
@@ -2401,10 +2408,10 @@ function openVehicle(id){
     const f=new FormData($("#vForm"));
     const plate=f.get("plate").trim().toUpperCase();
     if(!plate || !f.get("make").trim() || !f.get("model").trim() || !validNumber(f.get("dayRate"),0.01) || !validNumber(f.get("odo")))
-      return toast("Enter a plate, make, model, rate and odometer.","error");
-    if(!v && db.vehicles.length>=49) return toast("The fleet limit is 49 vehicles.","error");
-    if(db.vehicles.some(x=>x.id!==v?.id && x.plate.toUpperCase()===plate)) return toast("Plate already exists.","error");
-    if(!statusAllowed(v,f.get("status"))) return toast("Vehicle status conflicts with an active booking.","error");
+      return toast(l("Enter a plate, make, model, rate and odometer."),"error");
+    if(!v && db.vehicles.length>=49) return toast(l("The fleet limit is 49 vehicles."),"error");
+    if(db.vehicles.some(x=>x.id!==v?.id && x.plate.toUpperCase()===plate)) return toast(l("Plate already exists."),"error");
+    if(!statusAllowed(v,f.get("status"))) return toast(l("Vehicle status conflicts with an active booking."),"error");
     const o={plate,make:f.get("make"),model:f.get("model"),year:Number(f.get("year")),
       cat:f.get("cat"),loc:f.get("loc"),odo:Number(f.get("odo")),dayRate:Number(f.get("dayRate")),
       status:f.get("status"),insuranceExpiry:f.get("insuranceExpiry"),inspectionDue:f.get("inspectionDue")};
@@ -2434,7 +2441,7 @@ function openMaintenance(vehicleId){
     const f=new FormData($("#mtForm"));
     if(!f.get("start") || !f.get("end") || f.get("end")<=f.get("start") || !validNumber(f.get("costUSD")) ||
       !f.get("type").trim() || hasConflict(vehicleId,f.get("start"),f.get("end")))
-      return toast("Check the service dates and vehicle availability.","error");
+      return toast(l("Check the service dates and vehicle availability."),"error");
     db.maintenance.push({id:uid("m"),vehicleId,type:f.get("type"),start:f.get("start"),end:f.get("end"),
       costUSD:Number(f.get("costUSD")||0),authorized:true,notes:f.get("notes")});
     if (!save()) return; closeModal(); render(); toast(t("c.saved"));
@@ -2488,7 +2495,7 @@ function openReceivable(){
   $("#modalRoot").querySelector("[data-xb]").addEventListener("click",closeModal);
   $("#rcSave").addEventListener("click",()=>{
     const f=new FormData($("#rcForm"));
-    if(!validNumber(f.get("amount"),0.01) || !db.bookings.some(b=>b.id===f.get("bookingId")&&b.status!=="cancelled")) return toast("Select a booking and enter a positive amount.","error");
+    if(!validNumber(f.get("amount"),0.01) || !db.bookings.some(b=>b.id===f.get("bookingId")&&b.status!=="cancelled")) return toast(l("Select a booking and enter a positive amount."),"error");
     db.receivables.push({id:uid("rc"),bookingId:f.get("bookingId"),type:f.get("type"),
       label:f.get("label")||t("ch."+f.get("type")),amountUSD:round2(Number(f.get("amount")||0)),status:"open",createdAt:todayISO()});
     if (!save()) return; closeModal(); render(); toast(t("c.saved"));
@@ -2511,27 +2518,27 @@ function openSettlement(id,kind){
   if(!valid[kind]) return;
   const applied=kind==="apply"?Math.min(balance,dep.amountUSD):0;
   const amount=kind==="payment"?balance:kind==="refund"?bookingPaid(b):kind==="deposit"?dep.amountUSD:round2(dep.amountUSD-applied);
-  const titles={payment:"Record rental payment",refund:"Record full rental refund and cancel reservation",deposit:"Record security deposit",release:"Record deposit release",apply:"Apply deposit and record remaining release"};
+  const titles={payment:l("Record rental payment"),refund:l("Record full rental refund and cancel reservation"),deposit:l("Record security deposit"),release:l("Record deposit release"),apply:"Apply deposit and record remaining release"};
   const incoming=["payment","deposit"].includes(kind);
-  modal(titles[kind], `
+  modal(l(titles[kind]), `
     <form id="settlementForm">
-      <p class="mini">${kind==="refund"?"Confirm the full rental payment was refunded externally. Any held deposit is recorded separately.":incoming?"Record money already received.":"Confirm the deposit was released or the remaining amount was refunded outside the app."}</p>
-      ${kind==="apply"?`<p>Applied to balance <b>${usd(applied)}</b></p>`:""}
-      <label class="f"><span>${incoming?"USD equivalent received":"USD equivalent released"}</span>
+      <p class="mini">${kind==="refund"?l("Confirm the full rental payment was refunded externally. Any held deposit is recorded separately."):incoming?l("Record money already received."):l("Confirm the deposit was released or the remaining amount was refunded outside the app.")}</p>
+      ${kind==="apply"?`<p>${l("Applied to balance")} <b>${usd(applied)}</b></p>`:""}
+      <label class="f"><span>${incoming?l("USD equivalent received"):l("USD equivalent released")}</span>
         <input required type="number" min="${kind==="payment"?0.01:0}" step="0.01" name="amount" value="${amount}" ${kind==="payment"?"":"readonly"}></label>
-      ${incoming?`<label class="f"><span>Method</span><select name="method">
-        ${[["cash","Cash"],["moncash","MonCash"],["natcash","NatCash"],["card","Card"],["transfer","Bank transfer"]].map(([key,label])=>`<option value="${key}" ${key===dep.method?"selected":""}>${label}</option>`).join("")}</select></label>
-      <label class="f"><span>Transaction currency</span><select name="currency"><option>USD</option>${b.market?.currency&&b.market.currency!=="USD"?`<option>${esc(b.market.currency)}</option>`:""}</select></label>
-      <label class="f"><span>Local currency per USD for this transaction</span><input name="fx" type="number" step="0.0001" value="${esc(b.market?.fx||1)}" min="0.0001" required></label>`:""}
-      <label class="f"><span>Receipt or transaction reference</span><input name="reference" maxlength="120" required></label>
-    </form>`, '<button id="settlementSave" class="btn primary">Save record</button>');
+      ${incoming?`<label class="f"><span>${l("Method")}</span><select name="method">
+        ${[["cash",l("Cash")],["moncash","MonCash"],["natcash","NatCash"],["card",l("Card")],["transfer",l("Bank transfer")]].map(([key,label])=>`<option value="${key}" ${key===dep.method?"selected":""}>${label}</option>`).join("")}</select></label>
+      <label class="f"><span>${l("Transaction currency")}</span><select name="currency"><option>USD</option>${b.market?.currency&&b.market.currency!=="USD"?`<option>${esc(b.market.currency)}</option>`:""}</select></label>
+      <label class="f"><span>${l("Local currency per USD for this transaction")}</span><input name="fx" type="number" step="0.0001" value="${esc(b.market?.fx||1)}" min="0.0001" required></label>`:""}
+      <label class="f"><span>${l("Receipt or transaction reference")}</span><input name="reference" maxlength="120" required></label>
+    </form>`, `<button id="settlementSave" class="btn primary">${l("Save record")}</button>`);
   $("#settlementSave").onclick=()=>{
     if(!validForm("#settlementForm")) return;
     const f=new FormData($("#settlementForm"));
     const reference=f.get("reference").trim();
     const value=round2(Number(f.get("amount")));
     if(!reference || (kind==="payment" && (value<=0 || value>balance)))
-      return toast("Enter a reference and an amount within the balance.","error");
+      return toast(l("Enter a reference and an amount within the balance."),"error");
     const at=new Date().toISOString();
     const currency=f.get("currency")||dep.currency||"USD";
     const fxRate=currency!=="USD"?Number(f.get("fx")||dep.fxRate||b.market?.fx||1):1;
@@ -2562,16 +2569,16 @@ function printStatement(id){
   const b=db.bookings.find(x=>x.id===id);
   if(!b) return;
   const w=window.open("","_blank");
-  if(!w) return toast("Allow pop-ups to print.","error");
+  if(!w) return toast(l("Allow pop-ups to print."),"error");
   const row=(label,value)=>`<tr><td>${esc(label)}</td><td>${usd(value)} USD</td>${b.market?`<td>${marketAmount(value,b.market)}</td>`:""}</tr>`;
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Rental statement ${esc(b.code)}</title>
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${l("Rental statement")} ${esc(b.code)}</title>
     <style>body{font:16px system-ui;margin:40px}table{border-collapse:collapse;min-width:400px}td{padding:8px;border-bottom:1px solid #ccc}td:last-child{text-align:right}</style></head><body>
-    <h1>${esc(contractTerms(b).companyName)}</h1><h2>Rental statement ${esc(b.code)}</h2><p>${esc(b.market?.name||"")} ${b.market?`· ${b.market.fx} ${esc(b.market.currency)} per USD`:""}</p>
+    <h1>${esc(contractTerms(b).companyName)}</h1><h2>${l("Rental statement")} ${esc(b.code)}</h2><p>${esc(b.market?.name||"")} ${b.market?`· ${b.market.fx} ${esc(b.market.currency)} per USD`:""}</p>
     <p>${esc((b.renter||bookingCustomer(b))?.name)} · ${esc(b.start)} to ${esc(b.end)}</p>
-    <table>${b.charges.map(ch=>row(ch.label,ch.amountUSD)).join("")}
+    <table>${b.charges.map(ch=>row(ch.regional?l(ch.label):ch.label,ch.amountUSD)).join("")}
     ${b.payments.filter(p=>p.status==="paid").map(p=>row((p.kind==="refund"?"Refund · ":"Payment · ")+p.reference,p.kind==="refund"?p.amountUSD:-p.amountUSD)).join("")}
     ${row("Balance due",bookingBalance(b))}</table>
-    <p>Security deposit ${usd(b.deposit.amountUSD)} · ${esc(b.deposit.status)}</p></body></html>`);
+    <p>${l("Security deposit")} ${usd(b.deposit.amountUSD)} · ${esc(b.deposit.status)}</p></body></html>`);
   w.document.close(); w.focus(); w.print();
 }
 
@@ -2579,10 +2586,10 @@ function printStatement(id){
 function printOtherContract(id){
   const b=db.bookings.find(x=>x.id===id); if(!b) return;
   const v=bookingVehicle(b), c=b.renter||bookingCustomer(b), s=contractTerms(b);
-  const lang=LANGS[b.lang]?b.lang:"fr";
+  const lang=ui.lang;
   const cl=b.agreement?.text ? `<li style="white-space:pre-wrap">${esc(b.agreement.text)}</li>` : "";
   const w=window.open("","_blank");
-  if(!w) return toast("Allow pop-ups to print.","error");
+  if(!w) return toast(l("Allow pop-ups to print."),"error");
   w.document.write(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${esc(b.code)}</title>
   <style>body{font:12px/1.5 Arial,Helvetica,sans-serif;margin:32px;color:#111}h1{font-size:17px;margin:0}h2{font-size:13px;margin:20px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}
   table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:5px 7px;text-align:left;vertical-align:top}
@@ -2593,13 +2600,13 @@ function printOtherContract(id){
   <h2>${t("b.code")} ${esc(b.code)} · ${fmtDate(b.start)} → ${fmtDate(b.end)}</h2>
   <table>
     <tr><th>${t("c.name")}</th><td>${esc(c?.name||"")}</td><th>${t("c.phone")}</th><td>${esc(c?.phone||"")}</td></tr>
-    <tr><th>${t("b.license")}</th><td>${esc(c?.license||"")}</td><th>Exp.</th><td>${fmtDate(c?.licenseExpiry)}</td></tr>
+    <tr><th>${t("b.license")}</th><td>${esc(c?.license||"")}</td><th>${t("b.licenseExp")}</th><td>${fmtDate(c?.licenseExpiry)}</td></tr>
     <tr><th>${t("b.addDriver")}</th><td>${esc(b.driver.name||"—")}</td><th>${t("c.phone")}</th><td>${esc(b.driver.phone||"—")}</td></tr>
     <tr><th>${t("c.vehicle")}</th><td>${esc(v?.plate||"")} ${esc(v?.make||"")} ${esc(v?.model||"")}</td><th>${t("b.km")}</th><td>${b.kmOut!=null?num(b.kmOut):"—"}</td></tr>
     <tr><th>${t("c.deposit")}</th><td>${usd(b.deposit.amountUSD)} (${esc(b.deposit.status)})</td><th>${t("c.total")}</th><td><b>${usd(bookingTotal(b))}</b></td></tr>
   </table>
   <h2>${t("b.charges")}</h2>
-  <table>${b.charges.map(ch=>`<tr><td>${esc(ch.label)}</td><td style="text-align:right">${usd(ch.amountUSD)}</td></tr>`).join("")}</table>
+  <table>${b.charges.map(ch=>`<tr><td>${esc(ch.regional?l(ch.label):ch.label)}</td><td style="text-align:right">${usd(ch.amountUSD)}</td></tr>`).join("")}</table>
   <h2>${t("ct.clauses")}</h2><ul>${cl}</ul>
   <div class="sig"><div>${t("b.renter")}</div><div>${esc(s.companyName)}</div></div>
   </body></html>`);
@@ -2623,11 +2630,11 @@ document.addEventListener("click",e=>{
       const [bookingId,chargeId]=id.split(":");
       const b=db.bookings.find(item=>item.id===bookingId);
       const charge=b?.charges.find(item=>item.id===chargeId&&item.type!=="rental"&&!item.regional);
-      if(!charge || bookingBalance(b)<charge.amountUSD) return toast("Removing this charge would leave an overpayment.","error");
-      if(!confirm("Remove this charge?")) return;
+      if(!charge || bookingBalance(b)<charge.amountUSD) return toast(l("Removing this charge would leave an overpayment."),"error");
+      if(!confirm(l("Remove this charge?"))) return;
       const revised={...b,charges:b.charges.filter(item=>item.id!==chargeId)};
       refreshRegionalPricing(revised);
-      if(bookingBalance(revised)<0) return toast("Removing this charge would leave an overpayment.","error");
+      if(bookingBalance(revised)<0) return toast(l("Removing this charge would leave an overpayment."),"error");
       b.charges=revised.charges;
       if(save()){render();openBookingDetail(bookingId);}
       break;
@@ -2662,13 +2669,13 @@ document.addEventListener("click",e=>{
     case "settleRecv": {
       const r=db.receivables.find(x=>x.id===id);
       if(r?.status!=="open") return;
-      const reference=prompt("Enter the receipt reference for the amount collected.")?.trim();
+      const reference=prompt(l("Enter the receipt reference for the amount collected."))?.trim();
       if(!reference) return;
       r.reference=reference; r.settledAt=new Date().toISOString(); r.status="paid"; if (!save()) return; render(); toast(t("c.saved")); break; }
     case "markPaid": {
       const [bid,pid]=id.split(":");
       const b=db.bookings.find(x=>x.id===bid); const p=b.payments.find(x=>x.id===pid);
-      if(!p || b.status==="cancelled" || p.status!=="pending" || bookingBalance(b)<p.amountUSD || !confirm("Confirm this payment was received externally.")) return;
+      if(!p || b.status==="cancelled" || p.status!=="pending" || bookingBalance(b)<p.amountUSD || !confirm(l("Confirm this payment was received externally."))) return;
       p.status="paid"; if (!save()) return; render(); toast(t("c.saved")); break; }
     case "copyNotice": {
       const n=db.notices.find(x=>x.id===id);
@@ -2700,7 +2707,7 @@ document.addEventListener("click",e=>{
       });
       download("cosmos-report-"+from+"_"+to+".csv",csv(rows),"text/csv"); toast(t("dt.exported")); break; }
     case "exportRegional": {
-      const rows=[["Booking","Pickup date","Jurisdiction","Type","Charge","USD","Currency","Local per USD","Local equivalent"]];
+      const rows=[["Booking","Pickup date",l("Jurisdiction"),"Type","Charge","USD","Currency","Local per USD","Local equivalent"]];
       for(const b of db.bookings.filter(x=>x.market&&x.status!=="cancelled")){
         for(const c of b.charges.filter(c=>c.regional)){
           rows.push([b.code,b.start,b.market.name,c.type,c.label,c.amountUSD,b.market.currency,b.market.fx,round2(c.amountUSD*b.market.fx)]);
@@ -2732,7 +2739,7 @@ document.addEventListener("change",e=>{
   if(!el) return;
   if(el.dataset.act==="vstatus"){
     const v=db.vehicles.find(x=>x.id===el.dataset.id);
-    if(!statusAllowed(v,el.value)){ render(); return toast("Vehicle status conflicts with an active booking.","error"); }
+    if(!statusAllowed(v,el.value)){ render(); return toast(l("Vehicle status conflicts with an active booking."),"error"); }
     v.status=el.value; if (!save()) return; render();
   }
 });
@@ -2763,15 +2770,15 @@ const SCHEMA = {
     settings:{pk:"id",columns:{id:"uuid",company_name:"text",address:"text",phone:"text",email:"text",fx_rate:"numeric",min_billing_days:"int",cleaning_penalty_usd:"numeric",cdw_deductible_usd:"numeric",theft_amount_usd:"numeric",fuel_unit_charge_usd:"numeric",default_lang:"text",channels:"text[]"}}
   },
   storage:{bucket:"booking-photos",note:"Replace base64 photo arrays with Storage paths; keep booking_photos.storage_path."},
-  i18n:{languages:["fr","ht","en","es"],note:"Legal clauses stored per language in contract_schema.fields; UI strings externalized to a translations table or JSON file."}
+  i18n:{languages:Object.keys(LANGUAGE_NAMES),note:"Legal clauses stored per language in contract_schema.fields; UI strings externalized to a translations table or JSON file."}
 };
 
 /* -------------------------------- init --------------------------------- */
 function renderTabs(){
-  const tabs=[["dashboard","nav.dashboard"],["market","Regional pricing"],["contract","nav.contract"],["vehicles","nav.vehicles"],["bookings","nav.bookings"],
+  const tabs=[["dashboard","nav.dashboard"],["market","nav.market"],["contract","nav.contract"],["vehicles","nav.vehicles"],["bookings","nav.bookings"],
     ["board","nav.board"],["customers","nav.customers"],["money","nav.money"],["reports","nav.reports"],["settings","nav.settings"],["data","nav.data"]];
   $("#tabs").innerHTML=tabs.map(([k,key])=>
-    `<button class="tab ${ui.view===k?"active":""}" data-act="nav" data-id="${k}">${k==="market"?key:t(key)}</button>`).join("");
+    `<button class="tab ${ui.view===k?"active":""}" data-act="nav" data-id="${k}">${t(key)}</button>`).join("");
 }
 function render(){
   document.documentElement.lang=ui.lang;
@@ -2779,12 +2786,15 @@ function render(){
   $("#companyBrand").textContent=db.settings.companyName;
   renderTabs();
   $("#langSel").value=ui.lang;
+  $("#langSel").setAttribute("aria-label",l("Language"));
+  $("#brandSub").textContent=l("Car rental operations");
+  $('header [data-act="newBooking"]').textContent="+ "+t("b.new");
   const fn=VIEWS[ui.view]||VIEWS.dashboard;
   $("#app").innerHTML=fn();
   if(fn.after) fn.after();
 }
 $("#langSel").addEventListener("change",e=>{
-  ui.lang=e.target.value; localStorage.setItem("caribbean_rental_lang",ui.lang); render();
+  ui.lang=I18N[e.target.value]?e.target.value:"en"; localStorage.setItem("caribbean_rental_lang",ui.lang); render();
 });
 
 db=load();
