@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SznDZ+jC+WWaFx81E0pQUWDNiRCPKR3YsFzZS1f1DnA=' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1LhzAWQnhD6uhbl+CF33vi/jlITrndO5g2ARMVCh4N8=' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
 <title>Caribbean Rental Desk — Car Rental Platform</title>
 <style>
 :root{
@@ -154,6 +154,14 @@ textarea{min-height:90px;resize:vertical}
 .walk-panel{max-width:980px;margin:0 auto}.walk-panel h2{margin:0}.walk-message{margin:12px 0 20px;padding:14px;background:#ebf7ef;border-left:3px solid #18784d;max-width:600px}
 .walk-steps{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 0 12px 24px;margin:8px 0 10px;color:#46586a}.walk-steps li{padding:3px}.walk-steps .current{font-weight:750;color:#004d58;text-decoration:underline}.walk-steps .done{color:#176b4b}
 .walk-checks{display:grid;gap:10px;margin-bottom:14px}.walk-checks input{width:auto}.walk-footer{margin-top:18px;padding-top:12px;border-top:1px solid #dce4e9}.walk-pilot{padding:14px;background:#edf5f8}.walk-panel button:disabled{opacity:.55;cursor:not-allowed}.walk-panel table th{text-align:left}
+
+
+.inspection-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #dce4e9;padding:8px 0}
+.inspection-row>label:first-child{display:flex;align-items:center;gap:8px;min-height:44px}.inspection input[type="checkbox"]{width:22px;height:22px;flex:none}
+.inspection-result{min-width:105px}.inspection select{min-height:44px}.inspection details{border:1px solid #ccd9de;border-radius:9px;padding:10px}.inspection summary{font-weight:700;padding:9px 0;cursor:pointer}
+.inspection-upload{position:relative;display:inline-flex;align-items:center;min-height:44px;overflow:hidden}.inspection-upload input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;width:100%}.inspection-upload:focus-within{outline:2px solid #126575}
+.inspection-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.inspection-pair img{display:block;width:100%;height:auto;border-radius:6px}.inspection-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.inspection-gallery figure{margin:0;border:1px solid #dce4e9;padding:8px;border-radius:6px}
+@media(max-width:600px){.inspection-row{gap:5px}.inspection-result{min-width:90px}.inspection .btn{min-height:44px}.modal:has([data-inspect-form]) .modal-f button{min-height:44px}}
 
 </style>
 </head>
@@ -669,7 +677,7 @@ function validBackup(obj){
     obj.customers.every(c=>typeof c.name==="string" && (!c.licenseExpiry||date(c.licenseExpiry)) && (!c.dob||date(c.dob))) &&
     obj.bookings.every(b=>exists("vehicles",b.vehicleId) && exists("customers",b.customerId) &&
       typeof b.code==="string" && /^B-[0-9]+$/.test(b.code) && date(b.start) && date(b.end) && [b.startTime,b.endTime].every(t=>!t||/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) && rentalMoment(b.end,b.endTime)>rentalMoment(b.start,b.startTime) &&
-      b.deposit && money(b.deposit,"amountUSD") && b.driver && b.reference && safeId(b.lang) &&
+      validInspections(b) && b.deposit && money(b.deposit,"amountUSD") && b.driver && b.reference && safeId(b.lang) &&
       Array.isArray(b.channels) && money(b,"ratePerDay") &&
       ["photosOut","photosIn"].every(k=>Array.isArray(b[k]) && b[k].every(p=>typeof p==="string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p))) &&
       ["charges","payments"].every(k=>Array.isArray(b[k]) && b[k].every(r=>record(r) && money(r,"amountUSD"))) &&
@@ -1982,12 +1990,13 @@ VIEWS.data.after=function(){
     const f=e.target.files[0]; if(!f) return;
     if(!confirm(t("dt.importWarn"))) return;
     const rd=new FileReader();
-    rd.onload=()=>{
+    rd.onload=async()=>{
       try{
         const obj=JSON.parse(rd.result);
         if(!validBackup(obj)) throw new Error("invalid");
+        await restoreInspectionMedia(obj);
         db=obj; if (!save()) return; render(); toast(t("dt.imported"));
-      }catch(err){ toast(t("c.error")+": invalid JSON","error"); }
+      }catch(err){ toast(t("c.error")+": "+err.message,"error"); }
     };
     rd.readAsText(f);
   });
@@ -2037,6 +2046,224 @@ function shrink(file, max){
 function photoStrip(arr, id){
   return `<div class="photos" id="${id}">${arr.map(p=>`<img src="${p}">`).join("")||`<div class="ph">—</div>`}</div>`;
 }
+
+/* Inspection records contain keys and metadata. EvidenceStore owns the image bytes. */
+const INSPECTION_VERSION=1;
+const INSPECTION_ITEMS=[
+  ["body","Exterior panels, bumpers, roof and mirrors","Kò motoka-a, banpè, tèt épi miwè",false],
+  ["glass","Windscreen, windows and wipers","Glas douvan, vit épi bwòs lapli",true],
+  ["tyres","Tyres, tread, pressure and wheels","Kawoutchou, pwofondè, pwèsyon épi wou",true],
+  ["lights","Headlights, brake lights and indicators","Limyè douvan, limyè fwenn épi sinyal",true],
+  ["controls","Brakes, steering, horn and warning lights","Fwenn, diwèksyon, klaksòn épi limyè alèt",true],
+  ["belts","Seat belts and restraints","Senti sékiwité",true],
+  ["cabin","Seats, carpets, boot and cleanliness","Syèj, tapi, kòf épi pwòpté",false],
+  ["equipment","Keys, documents, spare or repair kit and tools","Klé, papyé, kawoutchou wézèv ében kit épi zouti",false],
+  ["dashboard","Odometer and fuel gauge checked","Kontè épi nivo gaz véwifyé",false]
+];
+const INSPECTION_ANGLES=[
+  ["front","Front","Douvan"],["right","Right side","Bò dwèt"],["rear","Rear","Dèyè"],["left","Left side","Bò gòch"],
+  ["cabin","Cabin","Andidan"],["dash","Dashboard","Tablo motoka"],["damage1","Damage detail 1","Détay domaj 1"],["damage2","Damage detail 2","Détay domaj 2"]
+];
+const inspectText=(english,creole)=>ui.lang==="acf"?creole:english;
+const phaseName=phase=>phase==="pickup"?inspectText("Pickup","Dépa"):inspectText("Return","Witou");
+const validAssetId=id=>typeof id==="string"&&/^[0-9a-f-]{36}$/i.test(id);
+const inspectionAssets=booking=>["pickup","return"].flatMap(phase=>Object.values(booking.inspections?.[phase]?.photos||{}));
+function validInspections(b){
+  if(b.inspections===undefined) return true;
+  return b.inspections&&Object.entries(b.inspections).every(([phase,r])=>
+    ["pickup","return"].includes(phase)&&r?.phase===phase&&r.version===INSPECTION_VERSION&&validAssetId(r.id)&&
+    Number.isFinite(Date.parse(r.recordedAt))&&typeof r.notes==="string"&&r.notes.length<=1500&&
+    INSPECTION_ITEMS.every(([key])=>["ok","issue"].includes(r.checks?.[key]))&&r.photos&&
+    Object.entries(r.photos).every(([angle,p])=>INSPECTION_ANGLES.some(([key])=>key===angle)&&p?.angle===angle&&validAssetId(p.id)&&
+      p.mime==="image/jpeg"&&Number.isInteger(p.bytes)&&p.bytes>0&&p.bytes<=2500000&&Number.isFinite(Date.parse(p.addedAt))));
+}
+function openEvidenceDB(){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open(LS_KEY+"_inspection_media",1);
+    request.onupgradeneeded=()=>request.result.createObjectStore("assets");
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+    request.onblocked=()=>reject(new Error("Close other tabs using this workspace and try again."));
+  });
+}
+async function evidenceTransaction(mode,work){
+  const connection=await openEvidenceDB();
+  try{
+    return await new Promise((resolve,reject)=>{
+      const tx=connection.transaction("assets",mode);
+      const result=work(tx.objectStore("assets"));
+      tx.oncomplete=()=>resolve(result?.result);
+      tx.onabort=()=>reject(tx.error||new Error("Inspection evidence could not be saved."));
+      tx.onerror=()=>reject(tx.error);
+    });
+  }finally{connection.close();}
+}
+const EvidenceStore={
+  get:id=>evidenceTransaction("readonly",store=>store.get(id)),
+  put:entries=>entries.length?evidenceTransaction("readwrite",store=>{for(const [id,blob] of entries) store.put(blob,id);}):Promise.resolve(),
+  remove:ids=>ids.length?evidenceTransaction("readwrite",store=>{for(const id of ids) store.delete(id);}):Promise.resolve()
+};
+async function loadEvidenceImage(img,id){
+  if(!validAssetId(id)) return;
+  try{
+    const blob=await EvidenceStore.get(id);
+    if(!img.isConnected) return;
+    if(!(blob instanceof Blob)) throw new Error("missing");
+    const url=URL.createObjectURL(blob);
+    img.addEventListener("load",()=>URL.revokeObjectURL(url),{once:true});
+    img.addEventListener("error",()=>URL.revokeObjectURL(url),{once:true});
+    img.src=url;
+  }catch{
+    img.replaceWith(document.createTextNode(inspectText("Photo unavailable on this device","Pòtwé-a pa asou aparèy sala")));
+  }
+}
+const evidenceImage=(asset,alt)=>asset?`<img data-evidence="${esc(asset.id)}" alt="${esc(alt)}" loading="lazy">`:`<span class="mini">${inspectText("No photo","Pyès pòtwé")}</span>`;
+function inspectionComparison(b){
+  const pickup=b.inspections?.pickup, returned=b.inspections?.return;
+  if(!pickup&&!returned) return "";
+  return `<section class="inspection mt"><h3>${inspectText("Inspection report","Wapò enspèksyon")}</h3>
+    <p class="mini">${inspectText("Compare matching angles and review exceptions.","Konpawé menm bò motoka-a épi véwifyé pwoblèm.")}</p>
+    <div class="table-wrap"><table><thead><tr><th>${inspectText("Check","Véwifikasyon")}</th><th>${phaseName("pickup")}</th><th>${phaseName("return")}</th></tr></thead>
+    <tbody>${INSPECTION_ITEMS.map(([key,en,acf])=>`<tr><th scope="row">${inspectText(en,acf)}</th>
+    ${[pickup,returned].map(r=>`<td>${r?.checks[key]==="issue"?inspectText("Issue","Pwoblèm"):r?.checks[key]==="ok"?"OK":"—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${[pickup,returned].filter(Boolean).map(r=>`<p><b>${phaseName(r.phase)}</b> · ${esc(new Date(r.recordedAt).toLocaleString(LANGS[ui.lang]))}${r.notes?" · "+esc(r.notes):""}</p>`).join("")}
+    ${returned?.damageChange==="new"||returned?.damageChange==="review"?`<p class="alert">${inspectText("Return damage concern · staff review required","Pwoblèm domaj lè i viwé · staf pou véwifyé")}</p>`:""}
+    <div class="inspection-gallery">${INSPECTION_ANGLES.filter(([key])=>pickup?.photos[key]||returned?.photos[key]).map(([key,en,acf])=>
+      `<figure><b>${inspectText(en,acf)}</b><div class="inspection-pair">${[pickup,returned].map((r,i)=>`<div><span class="mini">${phaseName(i===0?"pickup":"return")}</span>${evidenceImage(r?.photos[key],inspectText(en,acf))}</div>`).join("")}</div></figure>`).join("")}</div></section>`;
+}
+function inspectionForm(phase,b){
+  const baseline=b.inspections?.pickup;
+  return `<section class="inspection mt" data-inspect-form>
+    <h3>${inspectText("Vehicle inspection","Enspèksyon motoka")}</h3>
+    <p class="mini"><a href="https://www.bvrla.co.uk/home/support/guidance/rental-factsheet-pre-rental-inspection-and-rental-agreement" target="_blank" rel="noopener noreferrer">BVRLA</a> · <a href="https://www.sixt.com/help-center/articles/how-do-i-return-my-sixt-rental-car-step-by-step/" target="_blank" rel="noopener noreferrer">SIXT</a></p>
+    <p class="mini">${inspectText("Tick each item after checking it. Mark exceptions and describe what you found. At return, distinguish existing damage from a new concern.","Matjé chak bagay apwé ou véwifyé’y. Matjé pwoblèm épi dékwi sa ou jwenn. Lè motoka-a viwé, di si domaj-la té ja la.")}</p>
+    <div class="inspection-list">${INSPECTION_ITEMS.map(([key,en,acf,safety])=>`<div class="inspection-row">
+      <label><input type="checkbox" name="verified_${key}" required> ${inspectText(en,acf)} 
+      ${baseline?.checks[key]==="issue"?`<small> · ${inspectText("Issue at pickup","Pwoblèm lè i pati")}</small>`:""}</label>
+      <label class="inspection-result"><span class="mini">${inspectText("Result","Wézilta")}</span>
+        <select name="result_${key}" aria-label="${esc(inspectText(en,acf))}"><option value="ok">OK</option><option value="issue">${inspectText(safety?"Safety issue":"Issue","Pwoblèm")}</option></select></label>
+    </div>`).join("")}</div>
+    ${phase==="return"&&baseline?.notes?`<p><b>${inspectText("Pickup notes","Nòt dépa")}</b> · ${esc(baseline.notes)}</p>`:""}
+    ${phase==="return"?`<label class="f"><span>${inspectText("Damage comparison","Konpawé domaj")}</span>
+      <select name="damageChange" required><option value="">${inspectText("Select a result","Chwazi wézilta")}</option>
+      <option value="same">${inspectText("No new damage observed","Nou pa wè nouvo domaj")}</option>
+      <option value="new">${inspectText("New concern observed","Nou wè on nouvo pwoblèm")}</option>
+      <option value="review">${inspectText("Uncertain · staff review","Pa asiwé · staf pou véwifyé")}</option></select></label>`:""}
+    <label class="f"><span>${inspectText("Condition notes and damage location","Nòt asou léta épi koté domaj-la yé")}</span>
+      <textarea name="inspectionNotes" maxlength="1500" rows="3"></textarea></label>
+    <details ${phase==="return"&&baseline?"open":""}><summary>${inspectText("Condition photos","Pòtwé léta motoka")}</summary>
+      <p class="mini">${inspectText("Use the same angles at pickup and return. For a dent or scratch, take an overview and a close-up. Avoid faces and identity documents.","Pwan pòtwé menm bò lè motoka-a pati épi viwé. Pou on domaj, pwan on pòtwé lwen épi yonn pwé. Pa pwan figi ében papyé ID.")}</p>
+      <label class="f"><span>${inspectText("Photo angle","Bò pou pwan pòtwé")}</span>
+      <select data-inspect-angle>${INSPECTION_ANGLES.map(([key,en,acf])=>`<option value="${key}">${inspectText(en,acf)}</option>`).join("")}</select></label>
+      <div class="row">
+        <label class="btn inspection-upload">${inspectText("Take photo","Pwan pòtwé")}<input aria-label="${inspectText("Take photo","Pwan pòtwé")}" data-inspect-file type="file" accept="image/*" capture="environment"></label>
+        <label class="btn inspection-upload">${inspectText("Choose photo","Chwazi pòtwé")}<input aria-label="${inspectText("Choose photo","Chwazi pòtwé")}" data-inspect-file type="file" accept="image/*"></label>
+        <button class="btn" type="button" data-inspect-remove>${inspectText("Remove this photo","Tiway pòtwé sala")}</button>
+      </div>
+      <p class="mini" data-inspect-count aria-live="polite"></p>
+      <div class="inspection-pair" data-inspect-preview></div>
+    </details>
+  </section>`;
+}
+function mountInspection(phase,b,form,submit){
+  const el=form.querySelector("[data-inspect-form]");
+  const angle=el.querySelector("[data-inspect-angle]");
+  const preview=el.querySelector("[data-inspect-preview]");
+  const count=el.querySelector("[data-inspect-count]");
+  const remove=el.querySelector("[data-inspect-remove]");
+  const drafts=new Map();
+  let busy=false;
+  const show=()=>{
+    const draft=drafts.get(angle.value);
+    const old=b.inspections?.pickup?.photos[angle.value];
+    const alt=angle.selectedOptions[0].textContent;
+    preview.innerHTML=`${phase==="return"?`<div><b>${phaseName("pickup")}</b>${evidenceImage(old,alt)}</div>`:""}
+      <div><b>${phaseName(phase)}</b>${draft?`<img src="${draft.preview}" alt="${esc(alt)}">`:`<span class="mini">${inspectText("No photo","Pyès pòtwé")}</span>`}</div>`;
+    preview.querySelectorAll("[data-evidence]").forEach(img=>loadEvidenceImage(img,img.dataset.evidence));
+    count.textContent=`${drafts.size} / ${INSPECTION_ANGLES.length} ${inspectText("angles captured","bò ou ja pwan")}`;
+    remove.disabled=!draft||busy;
+  };
+  angle.onchange=show;
+  remove.onclick=()=>{drafts.delete(angle.value);show();};
+  el.querySelectorAll("[data-inspect-file]").forEach(input=>input.onchange=async()=>{
+    const file=input.files[0], key=angle.value;
+    input.value="";
+    if(!file||busy) return;
+    if(file.size>25000000) return toast(inspectText("Choose an image under 25 MB.","Chwazi on pòtwé anba 25 MB."),"error");
+    busy=true;submit.disabled=true;show();
+    try{
+      const preview=await shrink(file,1600);
+      const blob=decodeInspectionPhoto(preview);
+      if(blob.size>2500000) throw new Error(inspectText("Photo is too large after compression.","Pòtwé-a twò gwo apwé konpwèsyon."));
+      drafts.set(key,{preview,blob,meta:{id:crypto.randomUUID(),angle:key,mime:blob.type,bytes:blob.size,addedAt:new Date().toISOString()}});
+    }catch(error){toast(error.message,"error");}
+    finally{busy=false;submit.disabled=false;show();}
+  });
+  show();
+  return async f=>{
+    if(busy) return null;
+    if(!INSPECTION_ITEMS.every(([key])=>Boolean(f.get("verified_"+key)))) return null;
+    const checks=Object.fromEntries(INSPECTION_ITEMS.map(([key])=>[key,f.get("result_"+key)]));
+    const notes=String(f.get("inspectionNotes")||"").trim();
+    const safetyIssue=INSPECTION_ITEMS.some(([key,,,safety])=>safety&&checks[key]==="issue");
+    const damageChange=phase==="return"?f.get("damageChange"):null;
+    if(phase==="return"&&!["same","new","review"].includes(damageChange)) return null;
+    if((Object.values(checks).includes("issue")||["new","review"].includes(damageChange))&&!notes){
+      toast(inspectText("Describe the issues before saving.","Dékwi sé pwoblèm-lan avan ou sové."),"error");return null;
+    }
+    if(phase==="pickup"&&safetyIssue){
+      toast(inspectText("A safety issue blocks pickup. Resolve it before releasing this vehicle.","On pwoblèm sékiwité ka bloké dépa-a. Wèglé’y avan ou bay motoka-a."),"error");return null;
+    }
+    const photos=Object.fromEntries([...drafts].map(([key,draft])=>[key,draft.meta]));
+    const record={id:crypto.randomUUID(),version:INSPECTION_VERSION,phase,recordedAt:new Date().toISOString(),checks,notes,photos,safetyIssue,damageChange};
+    busy=true;submit.disabled=true;
+    try{
+      await EvidenceStore.put([...drafts.values()].map(draft=>[draft.meta.id,draft.blob]));
+      return record;
+    }catch(error){
+      busy=false;submit.disabled=false;
+      toast(inspectText("Photo storage failed. The inspection was not saved.","Pòtwé pa sové. Enspèksyon-an pa sové."),"error");return null;
+    }
+  };
+}
+function decodeInspectionPhoto(data){
+  if(typeof data!=="string"||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(data)||data.length>3333370) throw new Error("Invalid inspection photo");
+  return new Blob([Uint8Array.from(atob(data.split(",")[1]),c=>c.charCodeAt(0))],{type:"image/jpeg"});
+}
+function evidenceDataURL(blob){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+async function exportInspectionBackup(){
+  const snapshot=JSON.parse(JSON.stringify(db));
+  const assets={};
+  for(const asset of snapshot.bookings.flatMap(inspectionAssets)){
+    const blob=await EvidenceStore.get(asset.id);
+    if(!blob) throw new Error("A referenced inspection photo is missing from this device.");
+    assets[asset.id]=await evidenceDataURL(blob);
+  }
+  snapshot.inspectionMedia=assets;
+  download("caribbean-rental-backup-"+todayISO()+".json",JSON.stringify(snapshot),"application/json");
+  toast(t("dt.exported"));
+}
+async function restoreInspectionMedia(snapshot){
+  const assets=snapshot.inspectionMedia||{};
+  const entries=[];
+  const allowed=new Map(snapshot.bookings.flatMap(inspectionAssets).map(photo=>[photo.id,photo]));
+  if(Object.keys(assets).length!==allowed.size) throw new Error("Inspection photo backup is incomplete.");
+  for(const [id,meta] of allowed){
+    const blob=decodeInspectionPhoto(assets[id]);
+    if(blob.size!==meta.bytes) throw new Error("Inspection photo size does not match its record.");
+    entries.push([id,blob]);
+  }
+  await EvidenceStore.put(entries);
+  delete snapshot.inspectionMedia;
+}
+
 
 /* --------------------------- booking creation -------------------------- */
 function openBooking(prefill){
@@ -2303,6 +2530,7 @@ function openBookingDetail(id){
       <div><div class="mini">${t("b.checkin")}</div>${photoStrip(b.photosIn,"phIn")}</div>
     </div>
 
+    ${inspectionComparison(b)}
     ${b.notes?`<div class="alert mt">${esc(b.notes)}</div>`:""}
   `;
 
@@ -2315,6 +2543,7 @@ function openBookingDetail(id){
     ${b.status==="reserved"?`<button class="btn danger" data-act="cancelBooking" data-id="${b.id}">✕</button>`:""}
   `;
   modal(t("b.summary")+" · "+b.code, body, foot, true);
+  $("#modalRoot").querySelectorAll("[data-evidence]").forEach(img=>loadEvidenceImage(img,img.dataset.evidence));
 }
 
 /* checkout */
@@ -2327,34 +2556,25 @@ function openCheckout(id){
         <label class="f"><span>${t("b.km")} (${t("b.checkout")})</span><input type="number" name="kmOut" value="${v.odometer||v.odo||0}" required></label>
         <label class="f"><span>${t("b.fuel")}</span>
           <select name="fuelOut">${[0,1,2,3,4,5,6,7,8].map(i=>`<option value="${i}" ${i===8?"selected":""}>${i}/8</option>`).join("")}</select></label>
-        <label class="f"><span>${t("b.photos")}</span><input type="file" id="coPhotos" accept="image/*" multiple></label>
       </div>
       <label class="f"><span>${t("c.notes")}</span><textarea name="notes"></textarea></label>
       <label><input type="checkbox" name="signed" style="width:auto"> Signed rental agreement is on file</label>
       <fieldset><legend>${l("Vérification au départ / Pickup checklist")}</legend>${checklistInputs()}
       <label class="f"><span>${l("Dommages existants / Existing damage")}</span><input name="existingDamage"></label></fieldset>
 
-      <div id="coStrip"></div>
+      ${inspectionForm("pickup",b)}
 
     </form>`;
   modal(t("b.checkout")+" · "+b.code, body, `
     <button class="btn" data-x3>${t("c.cancel")}</button>
     <button class="btn primary" id="coSubmit">${t("b.checkout")}</button>`);
 
-  const photos=[];
+  const form=$("#coForm");
+  const submit=$("#coSubmit");
+  const saveInspection=mountInspection("pickup",b,form,submit);
   $("#modalRoot").querySelector("[data-x3]").addEventListener("click",closeModal);
-  $("#coPhotos").addEventListener("change",async e=>{
-    const submit=$("#coSubmit"), strip=$("#coStrip");
-    submit.disabled=true;
-    try{
-      const images=await Promise.all(Array.from(e.target.files).slice(0,4).map(file=>shrink(file)));
-      photos.splice(0,photos.length,...images);
-      strip.innerHTML=photoStrip(photos,"coStripX");
-    }catch(error){ toast(error.message,"error"); }
-    finally{ submit.disabled=false; }
-  });
 
-  $("#coSubmit").addEventListener("click",()=>{
+  submit.addEventListener("click",async()=>{
     if(!validForm("#coForm") || b.status!=="reserved") return;
     const f=new FormData($("#coForm"));
     if(localMoment()<rentalMoment(b.start,b.startTime) || localMoment()>=rentalMoment(b.end,b.endTime)) return toast(l("Checkout must fall within the reservation dates."),"error");
@@ -2364,17 +2584,23 @@ function openCheckout(id){
     if(b.deposit.amountUSD>0 && b.deposit.status!=="held") return toast(l("Record the deposit before checkout."),"error");
     if(!f.get("signed")) return toast(l("Confirm the signed agreement before checkout."),"error");
     if(!validNumber(f.get("kmOut"),v.odo||0)) return toast(l("Enter an odometer reading at least as high as the fleet record."),"error");
+    const inspection=await saveInspection(new FormData(form));
+    if(!inspection) return;
+    const assetIds=Object.values(inspection.photos).map(p=>p.id);
+    if(!form.isConnected || b.status!=="reserved"){
+      await EvidenceStore.remove(assetIds).catch(()=>{});return;
+    }
+    b.inspections={...b.inspections,pickup:inspection};
     b.signedAt=new Date().toISOString();
     b.itemsOut=checkedItems(f); b.existingDamage=f.get("existingDamage");
     b.actualStartTime=new Date().toTimeString().slice(0,5);
     b.kmOut=Number(f.get("kmOut")||0);
     b.fuelOut=Number(f.get("fuelOut")||8);
     b.status="on_hire"; b.checkedOutAt=todayISO();
-    b.photosOut=b.photosOut.concat(photos).slice(0,6);
     if(f.get("notes")) b.notes=(b.notes?b.notes+"\n":"")+f.get("notes");
     if(v){ v.odo=b.kmOut; v.status="on_hire"; }
     sendNotice(b,"checkout",b.lang,b.channels);
-    if (!save()) return; closeModal(); render(); toast(t("b.checkedOut"));
+    if (!save()){ await EvidenceStore.remove(assetIds).catch(()=>{}); return; } closeModal(); render(); toast(t("b.checkedOut"));
   });
 }
 
@@ -2394,11 +2620,10 @@ function openCheckin(id){
         <label class="f"><span><input type="checkbox" name="clean" id="ciClean" checked style="width:auto"> ${t("b.clean")}</span></label>
         <label class="f"><span><input type="checkbox" name="acc" id="ciAcc" checked style="width:auto"> ${t("b.accessories")}</span></label>
       </div>
-      <label class="f"><span>${t("b.photos")}</span><input type="file" id="ciPhotos" accept="image/*" multiple></label>
       <fieldset><legend>${l("Vérification au retour / Return checklist")}</legend>${checklistInputs()}</fieldset>
       <label class="f"><span>${l("Heure de retour / Return time")}</span><input type="time" name="actualEndTime" id="ciTime" value="${new Date().toTimeString().slice(0,5)}" required></label>
       <label class="f"><span>${l("Frais de ravitaillement confirmés / Confirmed refuelling charge (USD)")}</span><input type="number" min="0" step="0.01" id="ciFuelOverride" placeholder="${l("Use configured tariff")}"></label>
-      <div id="ciStrip"></div>
+      ${inspectionForm("return",b)}
       <div class="card pad mt" id="ciPreview" style="background:#f8fafc"></div>
       <div class="sep"></div>
       <p class="mini">${l("Record any deposit refund or application after reviewing the final balance.")}</p>
@@ -2407,18 +2632,10 @@ function openCheckin(id){
     <button class="btn" data-x4>${t("c.cancel")}</button>
     <button class="btn primary" id="ciSubmit">${t("b.checkin")}</button>`);
 
-  const photos=[];
+  const form=$("#ciForm");
+  const submit=$("#ciSubmit");
+  const saveInspection=mountInspection("return",b,form,submit);
   $("#modalRoot").querySelector("[data-x4]").addEventListener("click",closeModal);
-  $("#ciPhotos").addEventListener("change",async e=>{
-    const submit=$("#ciSubmit"), strip=$("#ciStrip");
-    submit.disabled=true;
-    try{
-      const images=await Promise.all(Array.from(e.target.files).slice(0,4).map(file=>shrink(file)));
-      photos.splice(0,photos.length,...images);
-      strip.innerHTML=photoStrip(photos,"ciStripX");
-    }catch(error){ toast(error.message,"error"); }
-    finally{ submit.disabled=false; }
-  });
 
   const compute=()=>{
     const ret=$("#ciDate").value||todayISO();
@@ -2443,24 +2660,30 @@ function openCheckin(id){
   ["#ciDate","#ciKm","#ciFuel","#ciClean","#ciAcc","#ciTime","#ciFuelOverride"].forEach(s=>$(s).addEventListener("input",compute));
   compute();
 
-  $("#ciSubmit").addEventListener("click",()=>{
+  submit.addEventListener("click",async()=>{
     if(!validForm("#ciForm") || b.status!=="on_hire") return;
     if(rentalMoment($("#ciDate").value,$("#ciTime").value)<rentalMoment(b.checkedOutAt,b.actualStartTime) || rentalMoment($("#ciDate").value,$("#ciTime").value)>localMoment() || !validNumber($("#ciKm").value,b.kmOut))
       return toast(l("Check the return date and odometer."),"error");
+    const inspection=await saveInspection(new FormData(form));
+    if(!inspection) return;
+    const assetIds=Object.values(inspection.photos).map(p=>p.id);
+    if(!form.isConnected || b.status!=="on_hire"){
+      await EvidenceStore.remove(assetIds).catch(()=>{});return;
+    }
+    b.inspections={...b.inspections,return:inspection};
     const {lines}=compute();
     const ret=$("#ciDate").value||todayISO();
     lines.forEach(([label,amt],i)=>b.charges.push({id:uid("ch"),type:i===0&&label.indexOf("×")>0?"late":label.indexOf("/8")>0?"fuel":"cleaning",label,amountUSD:amt}));
     b.kmIn=Number($("#ciKm").value||0);
     b.fuelIn=Number($("#ciFuel").value||0);
     b.returnedAt=ret; b.status="returned";
-    b.photosIn=b.photosIn.concat(photos).slice(0,6);
     b.actualEndTime=$("#ciTime").value;
     refreshRegionalPricing(b);
     b.itemsIn=checkedItems(new FormData($("#ciForm")));
     b.accessoriesReturned=$("#ciAcc").checked && !(b.itemsOut||[]).some((wasPresent,i)=>wasPresent&&!b.itemsIn[i]);
-    if(v){ v.odo=b.kmIn; v.status=$("#ciClean").checked && b.accessoriesReturned?"available":"cleaning"; }
+    if(v){ v.odo=b.kmIn; v.status=inspection.safetyIssue?"grounded":$("#ciClean").checked && b.accessoriesReturned?"available":"cleaning"; }
     sendNotice(b,"returned",b.lang,b.channels);
-    if (!save()) return; closeModal(); render(); toast(t("b.returned"));
+    if (!save()){ await EvidenceStore.remove(assetIds).catch(()=>{}); return; } closeModal(); render(); toast(t("b.returned"));
   });
 }
 
@@ -2914,10 +3137,10 @@ document.addEventListener("click",e=>{
       });
       (db.receivables||[]).forEach(r=>rows.push([r.createdAt,db.bookings.find(b=>b.id===r.bookingId)?.code||"","","receivable",r.label,r.amountUSD,r.status]));
       download("cosmos-journal.csv",csv(rows),"text/csv"); toast(t("dt.exported")); break; }
-    case "exportJson": download("cosmos-fleet-"+todayISO()+".json",JSON.stringify(db,null,2),"application/json"); toast(t("dt.exported")); break;
+    case "exportJson": exportInspectionBackup().catch(error=>toast(error.message,"error")); break;
     case "exportSchema": download("cosmos-supabase-schema.json",JSON.stringify(SCHEMA,null,2),"application/json"); toast(t("dt.exported")); break;
     case "resetAll":
-      if(confirm(t("st.resetQ"))){ db=initialWorkspace(); if (!save()) return; render(); toast(t("c.saved")); }
+      if(confirm(t("st.resetQ"))){ const ids=db.bookings.flatMap(inspectionAssets).map(asset=>asset.id); db=initialWorkspace(); if (!save()) return; EvidenceStore.remove(ids).catch(error=>toast(error.message,"error")); render(); toast(t("c.saved")); }
       break;
   }
 });
@@ -2941,6 +3164,15 @@ document.addEventListener("change",e=>{
 const SCHEMA = {
   project:"COSMOS Fleet",
   target:"Supabase / PostgreSQL",
+  inspectionMigration:{
+    version:INSPECTION_VERSION,
+    records:"booking.inspections.pickup and booking.inspections.return",
+    assets:"Export JSON carries JPEGs in inspectionMedia keyed by UUID. Convert to private object storage and persist only metadata and object keys.",
+    model:"Create vehicle_inspections with organization_id, booking_id, phase, id, checklist_version, checks, notes, recorded_at and inspector_user_id. Add a unique booking and phase key. Create inspection_assets with organization_id, inspection_id, angle, id, object_path, content_type, size_bytes and created_at, unique per inspection and angle.",
+    writePath:"Upload staged objects, then call an authenticated server transaction to validate the checklist, tenant access and booking transition and finalize media metadata. Use a request id for retries and clean abandoned uploads.",
+    authorization:"Enforce organization membership with RLS on booking, inspection and asset rows and private storage policies. Derive organization and staff identities on the server. Issue short-lived signed URLs when shared viewing is authorized.",
+    legacy:"Keep legacy photosOut and photosIn as unclassified evidence. Never invent a pickup angle for legacy images."
+  },
   tables:{
     vehicles:{pk:"id",columns:{id:"uuid",plate:"text unique",make:"text",model:"text",year:"int",category:"text",location:"text",status:"text",odometer:"int",day_rate:"numeric",insurance_expiry:"date",inspection_due:"date",notes:"text"}},
     customers:{pk:"id",columns:{id:"uuid",name:"text",phone:"text",email:"text",local_address:"text",home_address:"text",tax_id:"text",license:"text",license_expiry:"date",dob:"date",lang:"text"}},
@@ -3012,6 +3244,10 @@ if(!db) db=initialWorkspace();
 if(!db.notices) db.notices=[];
 if(!db.receivables) db.receivables=[];
 render();
+if(DEMO_MODE&&new URLSearchParams(location.search).get("inspection")==="return"){
+  const example=db.bookings.find(b=>b.status==="on_hire");
+  if(example) openCheckin(example.id);
+}
 </script>
 </body>
 </html>
