@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XGf3gfbJNKzwSr+/bn9sbh8kj6u+w0W9+YFWp0+kNaU=' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SznDZ+jC+WWaFx81E0pQUWDNiRCPKR3YsFzZS1f1DnA=' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
 <title>Caribbean Rental Desk — Car Rental Platform</title>
 <style>
 :root{
@@ -150,6 +150,11 @@ textarea{min-height:90px;resize:vertical}
 .sub{font-size:12.5px;color:var(--muted)}
 .big{font-size:22px;font-weight:750;letter-spacing:-.02em}
 @media print{.topbar,.tabs,.btn{display:none!important}main{padding:0}}
+
+.walk-panel{max-width:980px;margin:0 auto}.walk-panel h2{margin:0}.walk-message{margin:12px 0 20px;padding:14px;background:#ebf7ef;border-left:3px solid #18784d;max-width:600px}
+.walk-steps{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 0 12px 24px;margin:8px 0 10px;color:#46586a}.walk-steps li{padding:3px}.walk-steps .current{font-weight:750;color:#004d58;text-decoration:underline}.walk-steps .done{color:#176b4b}
+.walk-checks{display:grid;gap:10px;margin-bottom:14px}.walk-checks input{width:auto}.walk-footer{margin-top:18px;padding-top:12px;border-top:1px solid #dce4e9}.walk-pilot{padding:14px;background:#edf5f8}.walk-panel button:disabled{opacity:.55;cursor:not-allowed}.walk-panel table th{text-align:left}
+
 </style>
 </head>
 <body>
@@ -946,6 +951,183 @@ function marketAmount(value,p){
 const regionalTax=c=>c.regional&&c.type!=="service";
 function netRental(b){return round2(b.charges.filter(c=>!regionalTax(c)).reduce((sum,c)=>sum+c.amountUSD,0));}
 
+/* Guided sales walkthrough. All records stay in this in-memory scenario. */
+const WALK_LABELS={
+  title:["Rental walkthrough","Gid lokasyon motoka"],
+  intro:["See how a WhatsApp enquiry becomes a reconciled rental in seven steps.","Gadé kouman on mandé asou WhatsApp ka vini on lokasyon ki byen wèglé an sèt pa."],
+  sample:["Fictional records · No messages or payments are sent","Done ègzanp · Nou pa ka voyé mésaj ében péman"],
+  enquiry:["WhatsApp enquiry","Mandé asou WhatsApp"],
+  availability:["Check availability","Véwifyé disponnibilité"],
+  agreement:["Create agreement","Fè kontwa"],
+  deposit:["Record deposit","Matjé dépo"],
+  handover:["Hand over vehicle","Bay motoka-a"],
+  return:["Inspect return","Véwifyé witou"],
+  reconcile:["Reconcile deposit","Wèglé dépo-a"],
+  message:["Hi, can I rent a car for two days with pickup in Castries?","Bonjou, ès mwen sa lwé on motoka pou dé jou épi pwan’y an Kastwi?"],
+  renter:["Fictional renter · Alisha Demo","Lokatè ègzanp · Alisha Demo"],
+  capture:["Capture sample enquiry","Matjé mandé ègzanp-lan"],
+  start:["Pickup date · 10:00 AM","Dat dépa · 10:00 AM"],
+  end:["Return date · 10:00 AM","Dat witou · 10:00 AM"],
+  choose:["Choose a vehicle","Chwazi on motoka"],
+  blocked:["Already booked for these dates","Ja wézèvé pou sé dat sala"],
+  free:["Available for these dates","Disponnib pou sé dat sala"],
+  badDates:["Choose a pickup and return up to 30 days apart.","Chwazi dat dépa épi witou, jik 30 jou."],
+  check:["Confirm vehicle and dates","Konfimé motoka-a épi sé dat-la"],
+  terms:["Sample agreement · Castries pickup and return at 10:00 AM · Rental paid separately from the refundable deposit.","Kontwa ègzanp · Pwan épi viwé motoka-a an Kastwi a 10:00 AM · Péman lokasyon apa di dépo-a ki sa wanbousé."],
+  subtotal:["Base rental","Pwi lokasyon avan taks"],
+  tax:["VAT","VAT"],
+  levy:["Health and Citizen Security Levy","Taks pou Lasanté épi Sékirité Sitwayen"],
+  quoted:["Rental total","Total lokasyon"],
+  security:["Refundable security deposit","Dépo sékirité ki sa wanbousé"],
+  create:["Create sample agreement","Fè kontwa ègzanp-lan"],
+  file:["Download sample agreement","Téléchajé kontwa ègzanp-lan"],
+  recorded:["Simulate recording the rental payment and the separate security deposit. The deposit stays held until return.","Matjé péman lokasyon-an épi dépo sékirité-a apa adan démo-a. Dépo-a ka wèsté tjenn jik motoka-a viwé."],
+  receipts:["Record both sample receipts","Matjé sé dé wisi ègzanp-lan"],
+  paid:["Rental payment received","Péman lokasyon wisivwè"],
+  held:["Security deposit held","Dépo sékirité tjenn"],
+  preflight:["Mark all three checks before releasing the vehicle.","Matjé tout sé twa bagay-la avan ou bay motoka-a."],
+  licence:["Licence checked","Lisans véwifyé"],
+  signed:["Agreement signed","Kontwa sinyé"],
+  condition:["Pickup condition recorded · 42,000 km · full tank","Léta motoka matjé lè i pati · 42,000 km · tank plen"],
+  release:["Release sample vehicle","Bay motoka ègzanp-lan"],
+  inspection:["Compare the return with the pickup record. In this scenario, the odometer reads 42,180 km.","Konpawé witou-a épi dosyé dépa-a. Adan ègzanp sala, kontè-a ka moutwé 42,180 km."],
+  chooseCharge:["Apply a return scenario","Chwazi on ègzanp witou"],
+  clean:["Full tank · no charge","Tank plen · pyès fwé"],
+  fuel:["Fuel shortfall · XCD 81.00","Gaz mantjé · XCD 81.00"],
+  damage:["Approved sample return charge · XCD 270.00","Fwé witou ègzanp apwouvé · XCD 270.00"],
+  assess:["Record return and assess charge","Matjé witou-a épi kalkilé fwé-a"],
+  final:["Final rental total","Total final lokasyon"],
+  charges:["Return charge","Fwé witou"],
+  apply:["Deposit applied to charges","Dépo sèvi pou péyé fwé"],
+  refund:["Refund due to renter","Lajan pou wanbousé lokatè-a"],
+  balance:["Outstanding balance","Balans pou péyé"],
+  settle:["Record sample deposit settlement","Matjé wègman dépo ègzanp-lan"],
+  done:["Sample deposit reconciled","Dépo ègzanp-lan wèglé"],
+  note:["Illustrative Saint Lucia pricing uses the platform’s pricing engine. The sample return amount is treated as a final assessed charge. Confirm your own tax and charge rules before live billing.","Pwi ègzanp Sent Lisi ka sèvi kalkil platfòm-lan. Montan witou-a sé fwé final adan démo-a. Konfimé taks épi wèg fwé biznis ou avan ou fè fakti."],
+  restart:["Restart walkthrough","Wikoumansé gid-la"],
+  other:["Try another return charge","Éséyé on lòt fwé witou"],
+  pilot:["Try this with your rental business","Éséyé sa épi biznis lokasyon ou"],
+  pitch:["Bring a blank agreement, a rate sheet and one anonymized booking to a 15-minute walkthrough. The proposed Saint Lucia pilot is EC$500 for setup and the first 30 days, then EC$250 per month for up to 15 vehicles. Live onboarding depends on a private shared workspace being ready.","Mennen on kontwa vid, on lis pwi épi on wézèvasyon san non pou on démo 15 minit. Pilot Sent Lisi pwopozé-a sé EC$500 pou mété’y doubout épi pwèmyé 30 jou, apwé sa EC$250 pa mwa pou jik 15 motoka. Nou kay koumansé épi done kliyan lè plas twavay pwivé-a pawé."],
+  contact:["Contact OECSTrading","Kontacté OECSTrading"],
+  open:["Start guided rental","Koumansé gid lokasyon-an"],
+  step:["Step","Pa"]
+};
+const walkText=key=>WALK_LABELS[key][ui.lang==="acf"?1:0];
+const walkVehicles=[{id:"compact",name:"Toyota Yaris · LC-DEMO-01",day:50},{id:"suv",name:"Suzuki Vitara · LC-DEMO-02",day:65}];
+const walkSteps=["enquiry","availability","agreement","deposit","handover","return","reconcile"];
+const walkDeposit=75;
+function newWalk(){
+  const start=addDays(todayISO(),1);
+  return {step:0,start,end:addDays(start,2),blockedStart:start,blockedEnd:addDays(start,2),vehicle:"compact",fee:30,complete:false};
+}
+let rentalWalk;
+function walkAvailable(w,vehicle){
+  return vehicle.id!=="suv" || w.start>=w.blockedEnd || w.end<=w.blockedStart;
+}
+function walkTotals(w){
+  const vehicle=walkVehicles.find(v=>v.id===w.vehicle);
+  const days=diffDays(w.start,w.end);
+  const profile=profileFor("LC");
+  const base=round2(vehicle.day*days);
+  const lines=pricingLines(profile,[{type:"rental",amountUSD:base}],days);
+  const rental=round2(base+lines.reduce((sum,line)=>sum+line.amountUSD,0));
+  return {days,vehicle,base,lines,rental,final:round2(rental+w.fee),applied:Math.min(w.fee,walkDeposit),
+    refund:round2(Math.max(0,walkDeposit-w.fee)),outstanding:round2(Math.max(0,w.fee-walkDeposit))};
+}
+const walkMoney=amount=>marketMoney(round2(amount*2.7),profileFor("LC"));
+const walkButton=(key,act,primary=true)=>`<button class="btn ${primary?"primary":""}" type="button" data-act="${act}">${walkText(key)}</button>`;
+function walkAmounts(rows){
+  return `<div class="table-wrap"><table>${rows.map(([label,value])=>`<tr><th scope="row">${esc(label)}</th><td class="right nowrap">${walkMoney(value)}</td></tr>`).join("")}</table></div>`;
+}
+function walkAdvance(){
+  const w=rentalWalk;
+  if(w.step===1){
+    const days=diffDays(w.start,w.end);
+    const vehicle=walkVehicles.find(v=>v.id===w.vehicle);
+    if(!Number.isInteger(days)||days<1||days>30||!vehicle||!walkAvailable(w,vehicle)) return;
+  }
+  if(w.step===4&&!["#walkLicence","#walkSigned","#walkCondition"].every(id=>$(id)?.checked)) return;
+  if(w.step===6) w.complete=true;
+  else w.step+=1;
+  render();
+  $("#walkHeading").focus();
+}
+VIEWS.walk=function(){
+  const w=rentalWalk||(rentalWalk=newWalk());
+  const amounts=walkTotals(w);
+  const costRows=[[walkText("subtotal"),amounts.base],...amounts.lines.map(line=>[walkText(line.type==="tax"?"tax":"levy"),line.amountUSD]),[walkText("quoted"),amounts.rental],[walkText("security"),walkDeposit]];
+  const screens=[
+    ()=>`<p class="mini">${walkText("renter")}</p><blockquote class="walk-message">${walkText("message")}</blockquote>${walkButton("capture","walkNext")}`,
+    ()=>`<div class="f2"><label class="f"><span>${walkText("start")}</span><input id="walkStart" type="date" value="${esc(w.start)}"></label>
+      <label class="f"><span>${walkText("end")}</span><input id="walkEnd" type="date" value="${esc(w.end)}"></label></div>
+      <label class="f"><span>${walkText("choose")}</span><select id="walkVehicle"></select></label>
+      <p id="walkAvailability" role="status"></p>${walkButton("check","walkNext")}`,
+    ()=>`<p>${walkText("terms")}</p><p><b>${amounts.vehicle.name}</b> · ${esc(w.start)} → ${esc(w.end)}</p>
+      ${walkAmounts(costRows)}<p class="mini">${walkText("note")}</p>${walkButton("create","walkNext")}`,
+    ()=>`<p>${walkText("recorded")}</p>${walkAmounts([[walkText("quoted"),amounts.rental],[walkText("security"),walkDeposit]])}
+      <div class="row mt">${walkButton("file","walkAgreement",false)}${walkButton("receipts","walkNext")}</div>`,
+    ()=>`<p>${walkText("preflight")}</p><div class="walk-checks">
+      ${[["walkLicence","licence"],["walkSigned","signed"],["walkCondition","condition"]].map(([id,key])=>`<label><input id="${id}" type="checkbox"> ${walkText(key)}</label>`).join("")}</div>
+      ${walkAmounts([[walkText("paid"),amounts.rental],[walkText("held"),walkDeposit]])}
+      <div class="mt">${walkButton("release","walkNext")}</div>`,
+    ()=>`<p>${walkText("inspection")}</p><label class="f"><span>${walkText("chooseCharge")}</span>
+      <select id="walkFee">${[[0,"clean"],[30,"fuel"],[100,"damage"]].map(([fee,key])=>`<option value="${fee}" ${fee===w.fee?"selected":""}>${walkText(key)}</option>`).join("")}</select></label>
+      ${walkButton("assess","walkNext")}`,
+    ()=>`${w.complete?`<p class="badge b-paid" role="status">${walkText("done")}</p>`:""}
+      ${walkAmounts([["quoted",amounts.rental],["charges",w.fee],["final",amounts.final],["paid",amounts.rental],["held",walkDeposit],["apply",amounts.applied],["refund",amounts.refund],["balance",amounts.outstanding]].map(([key,value])=>[walkText(key),value]))}
+      <div class="row mt">${w.complete?walkButton("other","walkOther",false):walkButton("settle","walkNext")}</div>
+      ${w.complete?`<section class="walk-pilot mt"><h3>${walkText("pilot")}</h3><p>${walkText("pitch")}</p>
+        <a class="btn primary" href="https://oecstrading.com/" target="_blank" rel="noopener noreferrer">${walkText("contact")}</a></section>`:""}`
+  ];
+  return `<section class="card pad walk-panel">
+    <h2>${walkText("title")}</h2><p>${walkText("intro")}</p><p class="mini">${walkText("sample")}</p>
+    <ol class="walk-steps">${walkSteps.map((key,i)=>`<li class="${i===w.step?"current":i<w.step?"done":""}" ${i===w.step?'aria-current="step"':""}>${walkText(key)}</li>`).join("")}</ol>
+    <h3 id="walkHeading" tabindex="-1">${walkText("step")} ${w.step+1} / ${walkSteps.length} · ${walkText(walkSteps[w.step])}</h3>
+    ${screens[w.step]()}
+    <div class="walk-footer">${walkButton("restart","walkRestart",false)}</div>
+  </section>`;
+};
+VIEWS.walk.after=function(){
+  const w=rentalWalk;
+  const next=$('[data-act="walkNext"]');
+  if(w.step===1){
+    const validate=()=>{
+      w.start=$("#walkStart").value;
+      w.end=$("#walkEnd").value;
+      const days=diffDays(w.start,w.end);
+      const validDates=Number.isInteger(days)&&days>=1&&days<=30;
+      const options=walkVehicles.map(v=>({vehicle:v,free:validDates&&walkAvailable(w,v)}));
+      if(!options.some(o=>o.free&&o.vehicle.id===w.vehicle)) w.vehicle=options.find(o=>o.free)?.vehicle.id||"compact";
+      const select=$("#walkVehicle");
+      select.innerHTML=options.map(({vehicle,free})=>`<option value="${vehicle.id}" ${free?"":"disabled"}>${vehicle.name} · ${walkMoney(vehicle.day)}${t("c.perDay")} · ${walkText(free?"free":"blocked")}</option>`).join("");
+      select.value=w.vehicle;
+      select.disabled=!validDates;
+      next.disabled=!validDates;
+      $("#walkAvailability").textContent=walkText(validDates?"free":"badDates");
+    };
+    $("#walkStart").onchange=$("#walkEnd").onchange=validate;
+    $("#walkVehicle").onchange=e=>{w.vehicle=e.target.value;};
+    validate();
+  }
+  if(w.step===4){
+    const ids=["#walkLicence","#walkSigned","#walkCondition"];
+    const verify=()=>{next.disabled=!ids.every(id=>$(id).checked);};
+    ids.forEach(id=>{$(id).onchange=verify;});
+    verify();
+  }
+  if(w.step===5) $("#walkFee").onchange=e=>{w.fee=Number(e.target.value);};
+};
+function downloadWalkAgreement(){
+  const w=rentalWalk;
+  if(!w||w.step<3) return;
+  const m=walkTotals(w);
+  const data=[walkText("sample"),walkText("terms"),walkText("renter"),m.vehicle.name,w.start+" → "+w.end,
+    walkText("subtotal")+" · "+walkMoney(m.base),...m.lines.map(line=>walkText(line.type==="tax"?"tax":"levy")+" · "+walkMoney(line.amountUSD)),
+    walkText("quoted")+" · "+walkMoney(m.rental),walkText("security")+" · "+walkMoney(walkDeposit),walkText("note")];
+  download("CRD-sample-rental-agreement.txt",data.join("\n\n"),"text/plain;charset=utf-8");
+}
+
+
 VIEWS.market=function(){
   const p=db.settings.market||profileFor("LC");
   const number=(label,name,value,step="0.01",max="")=>`<label class="f"><span>${label}</span><input type="number" name="${name}" value="${esc(value??"")}" min="0" step="${step}" ${max?"max="+max:""} required></label>`;
@@ -1055,6 +1237,7 @@ VIEWS.dashboard = function(){
     <div class="row"><strong>${DEMO_MODE?l("MODE DÉMO · Données fictives / Sample data"):l("WORKSPACE · PRIVATE TO THIS BROWSER")}</strong>
     <a class="btn sm" href="${DEMO_MODE?"?workspace=1":"?demo=1"}">${DEMO_MODE?l("Ouvrir l’espace de travail / Open workspace"):l("Essayer la démo / Try sample data")}</a></div>
     <p class="mini">${l("Caribbean Rental Desk prototype. Use fictional information on the public site. Confirm your jurisdiction’s pricing rules before creating bookings.")}</p>
+    ${DEMO_MODE?walkButton("open","openWalk"):""}
     <button class="btn sm" data-act="nav" data-id="market">${l("Set jurisdiction and preview pricing")}</button>
   </div>
   <div class="section-h"><h3>${t("d.title")}</h3><div class="spacer"></div><span class="mini">${fmtDate(T)}</span></div>
@@ -2620,6 +2803,11 @@ document.addEventListener("click",e=>{
   const act=el.dataset.act, id=el.dataset.id;
   switch(act){
     case "nav": ui.view=id; render(); break;
+    case "openWalk": ui.view="walk"; render(); break;
+    case "walkNext": if(ui.view==="walk") walkAdvance(); break;
+    case "walkAgreement": downloadWalkAgreement(); break;
+    case "walkRestart": rentalWalk=newWalk(); render(); $("#walkHeading").focus(); break;
+    case "walkOther": rentalWalk.step=5; rentalWalk.complete=false; render(); $("#walkHeading").focus(); break;
     case "newBooking": openBooking(); break;
     case "booking": openBookingDetail(id); break;
     case "editBooking": openEditBooking(id); break;
@@ -2775,10 +2963,10 @@ const SCHEMA = {
 
 /* -------------------------------- init --------------------------------- */
 function renderTabs(){
-  const tabs=[["dashboard","nav.dashboard"],["market","nav.market"],["contract","nav.contract"],["vehicles","nav.vehicles"],["bookings","nav.bookings"],
+  const tabs=[["dashboard","nav.dashboard"],["walk",""],["market","nav.market"],["contract","nav.contract"],["vehicles","nav.vehicles"],["bookings","nav.bookings"],
     ["board","nav.board"],["customers","nav.customers"],["money","nav.money"],["reports","nav.reports"],["settings","nav.settings"],["data","nav.data"]];
   $("#tabs").innerHTML=tabs.map(([k,key])=>
-    `<button class="tab ${ui.view===k?"active":""}" data-act="nav" data-id="${k}">${t(key)}</button>`).join("");
+    `<button class="tab ${ui.view===k?"active":""}" data-act="nav" data-id="${k}">${k==="walk"?walkText("title"):t(key)}</button>`).join("");
 }
 function render(){
   document.documentElement.lang=ui.lang;
@@ -2796,6 +2984,8 @@ function render(){
 $("#langSel").addEventListener("change",e=>{
   ui.lang=I18N[e.target.value]?e.target.value:"en"; localStorage.setItem("caribbean_rental_lang",ui.lang); render();
 });
+
+if(new URLSearchParams(location.search).get("walkthrough")==="1") ui.view="walk";
 
 db=load();
 function emptyWorkspace(){
