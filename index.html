@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-b0TBoCC2U4cvRXJeUoYO+/DmwSrK8oP+zH/up9upmag=' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+NXWGDmeBNvTZ2gb8xRQRB+uRNAOhc9pDXPZIe7GGpw=' blob:; style-src 'unsafe-inline'; img-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; form-action 'none'">
 <title>Caribbean Rental Desk — Car Rental Platform</title>
 <style>
 :root{
@@ -610,7 +610,7 @@ const parseD = s => new Date(s+"T00:00:00");
 const addDays = (iso,n)=>new Date(Date.parse(iso+"T00:00:00Z")+n*DAY).toISOString().slice(0,10);
 const diffDays = (a,b)=>Math.round((parseD(b)-parseD(a))/DAY);
 const fmtDate = iso => { if(!iso) return "—"; try{ return parseD(iso).toLocaleDateString(LANGS[ui.lang]||"fr-FR",{day:"2-digit",month:"short",year:"numeric"}); }catch(e){ return iso; } };
-const usd = n => "$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd = n => "USD "+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const htg = n => Number(n||0).toLocaleString("fr-FR",{maximumFractionDigits:0})+" HTG";
 const num = n => Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
 const round2 = n => Math.round(Number(n||0)*100)/100;
@@ -1001,8 +1001,8 @@ const WALK_LABELS={
   inspection:["Compare the return with the pickup record. In this scenario, the odometer reads 42,180 km.","Konpawé witou-a épi dosyé dépa-a. Adan ègzanp sala, kontè-a ka moutwé 42,180 km."],
   chooseCharge:["Apply a return scenario","Chwazi on ègzanp witou"],
   clean:["Full tank · no charge","Tank plen · pyès fwé"],
-  fuel:["Fuel shortfall · XCD 81.00","Gaz mantjé · XCD 81.00"],
-  damage:["Approved sample return charge · XCD 270.00","Fwé witou ègzanp apwouvé · XCD 270.00"],
+  fuel:["Fuel shortfall · USD 30.00","Gaz mantjé · USD 30.00"],
+  damage:["Approved sample return charge · USD 100.00","Fwé witou ègzanp apwouvé · USD 100.00"],
   assess:["Record return and assess charge","Matjé witou-a épi kalkilé fwé-a"],
   final:["Final rental total","Total final lokasyon"],
   charges:["Return charge","Fwé witou"],
@@ -1042,7 +1042,7 @@ function walkTotals(w){
   return {days,vehicle,base,lines,rental,final:round2(rental+w.fee),applied:Math.min(w.fee,walkDeposit),
     refund:round2(Math.max(0,walkDeposit-w.fee)),outstanding:round2(Math.max(0,w.fee-walkDeposit))};
 }
-const walkMoney=amount=>marketMoney(round2(amount*2.7),profileFor("LC"));
+const walkMoney=amount=>usd(amount)+" · "+marketAmount(amount,profileFor("LC"));
 const walkButton=(key,act,primary=true)=>`<button class="btn ${primary?"primary":""}" type="button" data-act="${act}">${walkText(key)}</button>`;
 function walkAmounts(rows){
   return `<div class="table-wrap"><table>${rows.map(([label,value])=>`<tr><th scope="row">${esc(label)}</th><td class="right nowrap">${walkMoney(value)}</td></tr>`).join("")}</table></div>`;
@@ -1166,6 +1166,11 @@ VIEWS.market=function(){
       <label class="f"><span>${l("Daily rental, before tax (USD)")}</span><input id="exampleRate" type="number" min="0" value="100"></label>
       <label class="f"><span>${l("Rental days")}</span><input id="exampleDays" type="number" min="1" value="3"></label>
     </div><div id="priceExample" aria-live="polite"></div></div>
+    <div class="card pad mt"><h3>${inspectText("USD to local currency","USD pou lajan lokal")}</h3>
+      <label class="f"><span>${inspectText("Amount in USD","Montan an USD")}</span><input id="convertUsd" type="number" min="0" step="0.01" value="100"></label>
+      <p id="convertLocal" aria-live="polite"></p>
+      <p class="mini">${inspectText("Conversion preview only. Uses the exchange rate entered above. Rental records and balances remain in USD.","Sa sé on ègzanp konvèsyon. I ka sèvi to chanj-la anho. Dosyé lokasyon épi balans ka wèsté an USD.")}</p>
+    </div>
     <div class="card pad mt"><h3>${l("Regional charges export")}</h3><p class="mini">${l("Exports current assessed charges per booking, with USD and local-currency equivalents. Use the separate payment journal for collections.")}</p><button class="btn" data-act="exportRegional">${l("Export regional charges CSV")}</button></div>`;
 };
 VIEWS.market.after=function(){
@@ -1179,12 +1184,17 @@ VIEWS.market.after=function(){
   };
   const price=()=>{
     const profile=read(), days=Number($("#exampleDays").value), rate=Number($("#exampleRate").value);
+    const input=$("#convertUsd");
+    const amount=Number(input.value);
+    $("#convertLocal").textContent=input.value!==""&&Number.isFinite(amount)&&amount>=0&&Number.isFinite(profile.fx)&&profile.fx>0
+      ? usd(round2(amount))+" → "+marketMoney(round2(amount)*profile.fx,profile)
+      : inspectText("Enter a USD amount and a positive exchange rate.","Antwé on montan USD épi on to chanj pozitif.");
     if(!usableProfile(profile)||!Number.isFinite(rate)||days<1||!Number.isInteger(days)||rate<0){ $("#priceExample").textContent=l("Complete the rates and exchange rate to calculate a price."); return; }
     const rental={type:"rental",amountUSD:round2(rate*days)};
     const rows=[{label:"Base rental",...rental},...pricingLines(profile,[rental],days)];
     const total=rows.reduce((s,row)=>s+row.amountUSD,0);
-    $("#priceExample").innerHTML=`<table>${rows.map(row=>`<tr><td>${esc(l(row.label))}</td><td>${marketAmount(row.amountUSD,profile)}</td><td>${usd(row.amountUSD)} USD</td></tr>`).join("")}
-      <tr><th>${l("Total rental")}</th><th>${marketAmount(total,profile)}</th><th>${usd(total)} USD</th></tr></table>`;
+    $("#priceExample").innerHTML=`<table>${rows.map(row=>`<tr><td>${esc(l(row.label))}</td><td>${usd(row.amountUSD)}</td>${profile.currency!=="USD"?`<td>${marketAmount(row.amountUSD,profile)}</td>`:""}</tr>`).join("")}
+      <tr><th>${l("Total rental")}</th><th>${usd(total)}</th>${profile.currency!=="USD"?`<th>${marketAmount(total,profile)}</th>`:""}</tr></table>`;
   };
   $("#marketSelect").onchange=()=>{
     const saved=db.settings.market;
@@ -1193,7 +1203,7 @@ VIEWS.market.after=function(){
     db.settings.market=saved;
   };
   form.addEventListener("input",price);
-  $("#exampleRate").oninput=$("#exampleDays").oninput=price;
+  $("#exampleRate").oninput=$("#exampleDays").oninput=$("#convertUsd").oninput=price;
   form.onsubmit=e=>{
     e.preventDefault();
     const profile=read();
@@ -2533,8 +2543,8 @@ function openBooking(prefill){
         <div><div class="mini">${t("b.billedDays")}</div><div class="big">${billed}</div></div>
         <div><div class="mini">${t("c.total")}</div><div class="big">${usd(gross)}</div></div>
         <div><div class="mini">${t("c.deposit")}</div><div class="big">${usd(Number($("#bkDep").value||0))}</div></div>
-        <div><div class="mini">${l("Local total")} · ${esc(market.name)}</div><div class="big">${marketAmount(gross,market)}</div></div>
-      </div><p class="mini">${lines.map(line=>esc(l(line.label))+" "+marketAmount(line.amountUSD,market)).join(" · ")}</p>`;
+        ${market.currency!=="USD"?`<div><div class="mini">${l("Local total")} · ${esc(market.name)}</div><div class="big">${marketAmount(gross,market)}</div></div>`:""}
+      </div><p class="mini">${lines.map(line=>esc(l(line.label))+" "+usd(line.amountUSD)+(market.currency!=="USD"?" ("+marketAmount(line.amountUSD,market)+")":"")).join(" · ")}</p>`;
   };
 
   $("#bkCust").addEventListener("change",fillCustomer);
@@ -3086,14 +3096,28 @@ function openSettlement(id,kind){
     <form id="settlementForm">
       <p class="mini">${kind==="refund"?l("Confirm the full rental payment was refunded externally. Any held deposit is recorded separately."):incoming?l("Record money already received."):l("Confirm the deposit was released or the remaining amount was refunded outside the app.")}</p>
       ${kind==="apply"?`<p>${l("Applied to balance")} <b>${usd(applied)}</b></p>`:""}
-      <label class="f"><span>${incoming?l("USD equivalent received"):l("USD equivalent released")}</span>
+      <label class="f"><span>${incoming?inspectText("Amount received in USD","Montan wisivwè an USD"):inspectText("Amount released in USD","Montan wanbousé an USD")}</span>
         <input required type="number" min="${kind==="payment"?0.01:0}" step="0.01" name="amount" value="${amount}" ${kind==="payment"?"":"readonly"}></label>
       ${incoming?`<label class="f"><span>${l("Method")}</span><select name="method">
         ${[["cash",l("Cash")],["moncash","MonCash"],["natcash","NatCash"],["card",l("Card")],["transfer",l("Bank transfer")]].map(([key,label])=>`<option value="${key}" ${key===dep.method?"selected":""}>${label}</option>`).join("")}</select></label>
       <label class="f"><span>${l("Transaction currency")}</span><select name="currency"><option>USD</option>${b.market?.currency&&b.market.currency!=="USD"?`<option>${esc(b.market.currency)}</option>`:""}</select></label>
-      <label class="f"><span>${l("Local currency per USD for this transaction")}</span><input name="fx" type="number" step="0.0001" value="${esc(b.market?.fx||1)}" min="0.0001" required></label>`:""}
+      <label class="f"><span>${l("Local currency per USD for this transaction")}</span><input name="fx" type="number" step="0.0001" value="${esc(b.market?.fx||1)}" min="0.0001" required></label><p id="settlementFxPreview" class="mini" aria-live="polite"></p>`:""}
       <label class="f"><span>${l("Receipt or transaction reference")}</span><input name="reference" maxlength="120" required></label>
     </form>`, `<button id="settlementSave" class="btn primary">${l("Save record")}</button>`);
+  if(incoming){
+    const form=$("#settlementForm");
+    const currency=form.elements.currency, fx=form.elements.fx, amount=form.elements.amount;
+    const preview=()=>{
+      const local=currency.value!=="USD";
+      fx.disabled=!local;
+      $("#settlementFxPreview").textContent=local&&fx.valueAsNumber>0&&amount.valueAsNumber>=0
+        ? usd(amount.valueAsNumber)+" → "+marketMoney(amount.valueAsNumber*fx.valueAsNumber,{currency:currency.value})
+        : "";
+    };
+    form.addEventListener("input",preview);
+    form.addEventListener("change",preview);
+    preview();
+  }
   $("#settlementSave").onclick=()=>{
     if(!validForm("#settlementForm")) return;
     const f=new FormData($("#settlementForm"));
@@ -3132,7 +3156,7 @@ function printStatement(id){
   if(!b) return;
   const w=window.open("","_blank");
   if(!w) return toast(l("Allow pop-ups to print."),"error");
-  const row=(label,value)=>`<tr><td>${esc(label)}</td><td>${usd(value)} USD</td>${b.market?`<td>${marketAmount(value,b.market)}</td>`:""}</tr>`;
+  const row=(label,value)=>`<tr><td>${esc(label)}</td><td>${usd(value)}</td>${b.market&&b.market.currency!=="USD"?`<td>${marketAmount(value,b.market)}</td>`:""}</tr>`;
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${l("Rental statement")} ${esc(b.code)}</title>
     <style>body{font:16px system-ui;margin:40px}table{border-collapse:collapse;min-width:400px}td{padding:8px;border-bottom:1px solid #ccc}td:last-child{text-align:right}</style></head><body>
     <h1>${esc(contractTerms(b).companyName)}</h1><h2>${l("Rental statement")} ${esc(b.code)}</h2><p>${esc(b.market?.name||"")} ${b.market?`· ${b.market.fx} ${esc(b.market.currency)} per USD`:""}</p>
